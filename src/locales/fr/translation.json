@@ -31,7 +31,6 @@
           "type": "gradient",
           "value": "from-brand-700 via-ink to-ink-900"
         },
-        "eyebrow": "Innovation · Ambition · Mission",
         "title": "Construisons ensemble",
         "titleAccent": "la Centrafrique de demain"
       },
@@ -46,7 +45,6 @@
           "type": "pattern",
           "value": "dots"
         },
-        "eyebrow": "Sport · Santé · Émancipation",
         "title": "Le sport au service",
         "titleAccent": "de l'émancipation féminine"
       },
@@ -60,7 +58,6 @@
           "type": "gradient",
           "value": "from-ink-900 via-ink to-ink-900"
         },
-        "eyebrow": "Gastronomie · Culture · Solidarité",
         "title": "Valorisons la richesse",
         "titleAccent": "culinaire centrafricaine"
       },
@@ -70,7 +67,6 @@
           "type": "gradient",
           "value": "from-ink-900 via-brand-800/40 to-ink"
         },
-        "eyebrow": "Formation · Insertion · Avenir",
         "title": "Former les jeunes",
         "titleAccent": "pour construire demain"
       },
@@ -90,7 +86,6 @@
           "type": "pattern",
           "value": "grid"
         },
-        "eyebrow": "Partenariat · Engagement · Impact",
         "title": "Rejoignez l'aventure",
         "titleAccent": "humaine et solidaire"
       },
@@ -100,7 +95,6 @@
           "type": "pattern",
           "value": "waves"
         },
-        "eyebrow": "Leadership · Autonomisation · Réussite",
         "title": "L'entrepreneuriat au féminin",
         "titleAccent": "pour une Centrafrique qui entreprend"
       },
@@ -110,7 +104,6 @@
           "type": "gradient",
           "value": "from-ink-900 via-violet-950/50 to-ink"
         },
-        "eyebrow": "Médias · Visibilité · Rayonnement",
         "title": "Donner de la visibilité",
         "titleAccent": "aux talents centrafricains"
       },
@@ -120,7 +113,6 @@
           "type": "pattern",
           "value": "crosshatch"
         },
-        "eyebrow": "Culture · Galas · Rassemblement",
         "title": "Célébrer la richesse",
         "titleAccent": "culturelle centrafricaine"
       },
@@ -130,7 +122,6 @@
           "type": "gradient",
           "value": "from-ink-900 via-brand-700/40 to-ink-900"
         },
-        "eyebrow": "Éducation · Formation · Avenir",
         "title": "Investir dans l'éducation",
         "titleAccent": "des jeunes centrafricains"
       }
@@ -273,12 +264,10 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "Nos produits",
           "title": "La boutique LIAM Groupe",
           "description": "Casquettes, sacs, t-shirts et accessoires aux couleurs de LIAM Groupe et G-Fitness. Soutenez notre mission en portant nos couleurs !"
         },
         {
-          "eyebrow": "Qualité & Engagement",
           "title": "Des produits qui ont du sens",
           "description": "Chaque achat contribue à financer nos programmes sociaux en République Centrafricaine."
         }
@@ -300,17 +289,14 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "Notre raison d'être",
           "title": "Innovation · Ambition · Mission",
           "description": "Fondée en 2015 à Bangui, LIAM Groupe est une ONG centrafricaine qui œuvre pour le développement durable des communautés à travers l'innovation sociale, le sport, l'entrepreneuriat féminin et la culture."
         },
         {
-          "eyebrow": "Notre vision",
           "title": "Une Centrafrique où chacun s'épanouit",
           "description": "Une Centrafrique où chaque femme et chaque jeune dispose des outils pour s'épanouir et contribuer activement au développement national."
         },
         {
-          "eyebrow": "Notre équipe",
           "title": "Les visages de LIAM Groupe",
           "description": "Une équipe passionnée et déterminée qui met son expertise au service de la communauté centrafricaine."
         }
@@ -502,17 +488,14 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "Nos actions",
           "title": "Domaines d'intervention",
           "description": "LIAM Groupe concentre ses actions sur des domaines complémentaires pour un impact global et durable en République Centrafricaine."
         },
         {
-          "eyebrow": "Sport & Bien-être",
           "title": "G-Fitness",
           "description": "Promouvoir la santé et le bien-être par le sport, avec des programmes adaptés aux femmes et aux jeunes de Bangui."
         },
         {
-          "eyebrow": "Formation & Insertion",
           "title": "Former les jeunes pour construire demain",
           "description": "Des formations pratiques et professionnalisantes pour offrir aux jeunes centrafricains les clés de leur insertion et de leur réussite."
         }
@@ -527,12 +510,10 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "Événements",
           "title": "Nos événements",
           "description": "Conférences, tournois sportifs, galas de charité, ateliers culinaires… Découvrez l'agenda de nos événements."
         },
         {
-          "eyebrow": "Participez",
           "title": "Rejoignez-nous !",
           "description": "Tournois sportifs, ateliers, conférences… Il y en a pour tous les goûts. Inscrivez-vous et faites partie du changement."
         }
@@ -560,12 +541,10 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "Actualités",
           "title": "Nos actualités",
           "description": "Suivez les dernières nouvelles de LIAM Groupe : projets, partenariats, événements et impact de nos actions sur le terrain."
         },
         {
-          "eyebrow": "Restez informé",
           "title": "L'actualité de notre mission",
           "description": "Découvrez nos rapports d'impact, les portraits de nos bénéficiaires et les coulisses de nos programmes à travers la RCA."
         }

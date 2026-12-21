@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mouse } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import BrushTitle from "./BrushTitle";
 
 
 
@@ -263,6 +264,16 @@ export default function HeroSlider({
   if (len === 0) return null;
 
   const slide = slides[current];
+  const slideHeading = slide.titleAccent ? (
+    <>
+      {slide.title}
+      <span className="block">
+        <BrushTitle highlightAll>{slide.titleAccent}</BrushTitle>
+      </span>
+    </>
+  ) : (
+    <BrushTitle>{slide.title}</BrushTitle>
+  );
   const transition = resolveTransition(slide, current, defaultTransition);
   const zoom = resolveZoom(slide, current, defaultZoom);
   const bg = resolveBg(slide, current, defaultBg);
@@ -307,17 +318,9 @@ export default function HeroSlider({
                 }}
                 className="col-start-1 row-start-1"
               >
-                {slide.eyebrow && (
-                  <p className="hidden md:block text-white/90 font-semibold tracking-[0.2em] text-xs uppercase mt-6 mb-6">
-                    {slide.eyebrow}
-                  </p>
-                )}
                 {slide.title && (
                   <h1 className="font-heading font-semibold text-3xl md:text-5xl lg:text-6xl text-white drop-shadow-sm leading-[1.08]">
-                    {slide.title}
-                    {slide.titleAccent && (
-                      <span className="block text-brand-500">{slide.titleAccent}</span>
-                    )}
+                    {slideHeading}
                   </h1>
                 )}
                 {slide.description && (
@@ -415,17 +418,9 @@ export default function HeroSlider({
               }}
               className="col-start-1 row-start-1"
             >
-              {slide.eyebrow && (
-                <p className="hidden md:block text-white/90 font-semibold tracking-[0.2em] text-xs uppercase mt-6 mb-6">
-                  {slide.eyebrow}
-                </p>
-              )}
               {slide.title && (
                 <h1 className="font-heading font-semibold text-3xl md:text-6xl text-white drop-shadow-sm max-w-3xl leading-[1.08]">
-                  {slide.title}
-                  {slide.titleAccent && (
-                    <span className="block text-brand-500">{slide.titleAccent}</span>
-                  )}
+                  {slideHeading}
                 </h1>
               )}
               {slide.description && (

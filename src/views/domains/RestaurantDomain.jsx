@@ -100,22 +100,18 @@ export default function RestaurantDomain({ domain, events }) {
 
   const SLIDE_TEXTS = [
     {
-      eyebrow: "Restaurant Solidaire — Bangui",
       title: "O'GAB",
       description: "Une cuisine centrafricaine authentique et généreuse, ouverte midi et soir dans un cadre chaleureux.",
     },
     {
-      eyebrow: "NOTRE CARTE",
       title: "Saveurs d'Afrique",
       description: "Découvrez nos plats préparés par des cheffes formées dans nos ateliers culinaires.",
     },
     {
-      eyebrow: "FORMATION",
       title: "Ateliers culinaires",
       description: "Formation des femmes aux métiers de la gastronomie centrafricaine et à l'entrepreneuriat.",
     },
     {
-      eyebrow: "TRAITEUR",
       title: "Événements sur mesure",
       description: "Service traiteur pour mariages, séminaires et réceptions. Une cuisine qui rassemble.",
     },

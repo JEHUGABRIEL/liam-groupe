@@ -42,7 +42,6 @@ export default function GenericDomain({ domain, events }) {
       image: img,
       width: 1920,
       height: 700,
-      eyebrow: t(`domains.data.${domain.slug}.category`, domain.category),
       title: t(`domains.data.${domain.slug}.name`, domain.name),
       description: SLIDE_TEXTS[i % SLIDE_TEXTS.length].desc,
     }));
