@@ -19,7 +19,8 @@ import { useLangPath } from "../lib/langPath";
 import SectionHeading from "../components/SectionHeading";
 import DomainCard from "../components/DomainCard";
 import EventCard from "../components/EventCard";
-import NewsCard from "../components/NewsCard";
+import HomeNewsCards from "../components/HomeNewsCards";
+import BrushTitle from "../components/BrushTitle";
 import TestimonialCarousel from "../components/TestimonialCarousel";
 import PartnersCarousel from "../components/PartnersCarousel";
 import StatsSection from "../components/StatsSection";
@@ -35,6 +36,8 @@ import { useDomains, useEvents, useNews, useSiteInfo, useHomeHeroImages } from "
 import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from "../components/SocialIcons";
 import useScrollReveal from "../hooks/useScrollReveal";
 import useUnsavedChanges from "../hooks/useUnsavedChanges";
+
+const ogabCardImage = staticDomains.find((domain) => domain.slug === "ogab")?.cardImage;
 
 export default function Home() {
   const { t } = useTranslation();
@@ -146,7 +149,7 @@ export default function Home() {
               {t('home.featured.eyebrow', 'Nos domaines phares')}
             </p>
             <h2 className="font-heading font-bold text-3xl md:text-4xl text-ink">
-              {t('home.featured.title', 'Découvrez nos projets emblématiques')}
+              <BrushTitle>{t('home.featured.title', 'Découvrez nos projets emblématiques')}</BrushTitle>
             </h2>
             <p className="text-gray-500 mt-3 max-w-lg mx-auto">
               {t('home.featured.description', 'Des initiatives qui transforment la Centrafrique, du sport à la gastronomie en passant par la culture.')}
@@ -221,7 +224,10 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 stagger-children">
             {domains.filter((d) => d.slug !== "communication").map((d) => (
               <div key={d.slug} className="reveal">
-                <DomainCard domain={d} />
+                <DomainCard
+                  domain={d}
+                  coverImage={d.slug === "ogab" ? d.cardImage ?? d.card_image ?? ogabCardImage : undefined}
+                />
               </div>
             ))}
           </div>
@@ -243,7 +249,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 stagger-children">
             {staticProducts.slice(0, 6).map((product) => (
               <div key={product.slug} className="reveal">
-                <ProductCard product={product} />
+                <ProductCard product={product} cover />
               </div>
             ))}
           </div>
@@ -268,7 +274,7 @@ export default function Home() {
               <p className="text-brand-500 italic font-medium mb-2">
                 {t('home.events.eyebrow')}
               </p>
-              <h2 className="font-heading font-bold text-3xl md:text-4xl">{t('home.events.title')}</h2>
+              <h2 className="font-heading font-bold text-3xl md:text-4xl"><BrushTitle>{t('home.events.title')}</BrushTitle></h2>
             </div>
             <Link
               to={p("/evenements")}
@@ -288,14 +294,14 @@ export default function Home() {
       </section>
 
       
-      <section className="py-16 px-6" ref={newsRef}>
+      <section className="py-16 px-4" ref={newsRef}>
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-12 reveal">
             <div>
               <p className="text-brand-500 italic font-medium mb-2">
                 {t('home.news.eyebrow')}
               </p>
-              <h2 className="font-heading font-bold text-3xl md:text-4xl">{t('home.news.title')}</h2>
+              <h2 className="font-heading font-bold text-3xl md:text-4xl"><BrushTitle>{t('home.news.title')}</BrushTitle></h2>
             </div>
             <Link
               to={p("/actualites")}
@@ -305,13 +311,7 @@ export default function Home() {
             </Link>
           </div>
           {news.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 stagger-children">
-              {news.slice(0, 3).map((n) => (
-                <div key={n.slug} className="reveal">
-                  <NewsCard item={n} />
-                </div>
-              ))}
-            </div>
+            <HomeNewsCards items={news.slice(0, 3)} />
           ) : (
             <div className="text-center py-16 text-gray-400 reveal">
               <p className="text-gray-500 font-medium">{t('news.noNews')}</p>

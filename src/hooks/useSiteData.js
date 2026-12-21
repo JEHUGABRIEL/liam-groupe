@@ -83,13 +83,26 @@ export function useSiteInfo() {
   })
 }
 
+const navLinkReplacements = new Map([
+  ['/evenements', { label: "O'GAB", to: '/domaines/ogab' }],
+  ['/actualites', { label: 'G-Fitness', to: '/domaines/g-fitness' }],
+])
+
 export function useNavLinks() {
   const { data: fallback, lang } = useFallback(fallbackNavLinksFr, fallbackNavLinksEn)
   return useQuery({
     queryKey: ['navLinks', lang],
     queryFn: async () => {
       const data = await fetchSetting('navLinks', fallback)
-      const navs = Array.isArray(data) ? data : fallback
+      const configuredLinks = Array.isArray(data) ? data : fallback
+      const destinations = new Set(configuredLinks.map(link => link.to))
+      const navs = configuredLinks.flatMap(link => {
+        const replacement = navLinkReplacements.get(link.to)
+        if (!replacement) return [link]
+        if (destinations.has(replacement.to)) return []
+        destinations.add(replacement.to)
+        return [replacement]
+      })
 
       // Quand la langue est anglais, superposer les labels du fallback anglais
       // car la DB ne stocke qu'un seul jeu d'étiquettes (français)

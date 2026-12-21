@@ -200,7 +200,7 @@ export const domains = [
       {
         category: "Entrées",
         items: [
-          { name: "Beignets de manioc", description: "Servis avec une sauce pili-pili maison", price: "1 500 FCFA", image: "/images/ogab/menu/viandes/477298492_1235434640955067_169714496242722070_n.jpg" },
+          { name: "Beignets de manioc", description: "Servis avec une sauce pili-pili maison", price: "1 500 FCFA", image: "/images/ogab/menu/viandes/477298492_1175434640955067_169714496242722070_n.jpg" },
           { name: "Salade de gombo", description: "Gombo frais, tomate, oignon, citron vert", price: "1 500 FCFA", image: "/images/ogab/menu/viandes/476831715_1175434967621701_7374471415607115478_n.jpg" },
           { name: "Brochettes de bœuf", description: "Marinade aux épices locales", price: "2 000 FCFA", image: "/images/ogab/menu/viandes/481295668_1192063702625494_7453928178350659803_n.jpg" },
         ],

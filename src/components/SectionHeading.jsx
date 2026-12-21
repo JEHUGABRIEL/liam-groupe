@@ -1,5 +1,6 @@
 "use client";
 import Badge from "./Badge";
+import BrushTitle from "./BrushTitle";
 
 
 export default function SectionHeading({
@@ -19,7 +20,7 @@ export default function SectionHeading({
           </Badge>
         </div>
       )}
-      <h2 className="font-heading font-bold text-3xl md:text-4xl">{title}</h2>
+      <h2 className="font-heading font-bold text-3xl md:text-4xl">{typeof title === "string" && title.trim() ? <BrushTitle>{title}</BrushTitle> : title}</h2>
       {description && (
         <p className="text-gray-500 mt-4 leading-relaxed">{description}</p>
       )}

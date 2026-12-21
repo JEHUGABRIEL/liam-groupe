@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Clock, Phone, ImageOff, Calendar, X, Mic, Trophy, ShoppingCart, Star, User, Quote, MessageSquare, UserPlus, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { MapPin, Clock, Phone, ImageOff, Calendar, X, Mic, Trophy, ShoppingCart, ArrowRight, Star, User, Quote, MessageSquare, UserPlus, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavbarContext } from "../../lib/navbarContext";
 import EventCard from "../../components/EventCard";
@@ -11,6 +11,9 @@ import HeroSlider from "../../components/HeroSlider";
 import { useTestimonials } from "../../hooks/useSiteData";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import { useCart } from "../../lib/cartContext";
+import styles from "./RestaurantMenu.module.css";
+import CoverCard from "../../components/CoverCard";
+import BrushTitle from "../../components/BrushTitle";
 
 
 export default function RestaurantDomain({ domain, events }) {
@@ -257,7 +260,7 @@ export default function RestaurantDomain({ domain, events }) {
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12 reveal">
               <span className="text-brand-500 text-xs font-semibold tracking-[0.3em] uppercase">La carte</span>
-              <h2 className="font-heading font-bold text-4xl text-ink mt-4">Notre menu</h2>
+              <h2 className="font-heading font-bold text-4xl text-ink mt-4">Notre <BrushTitle>menu</BrushTitle></h2>
               <p className="text-gray-500 text-sm mt-3 max-w-md mx-auto">
                 Cliquez sur un plat pour voir les détails et commander
               </p>
@@ -306,98 +309,53 @@ export default function RestaurantDomain({ domain, events }) {
                     className="mb-12 last:mb-0"
                   >
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                      {section.items.map((item) => {
-                        const fullItem = { ...item, category: section.category }
-                        return (
-                          <button
-                            type="button"
-                            key={item.name}
-                            onClick={() => setSelectedItem(fullItem)}
-                            className="group relative bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden text-left hover:shadow-xl hover:border-brand-200 hover:-translate-y-1.5 transition-all duration-300 ease-out"
-                          >
-                            
-                            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-400 via-brand-500 to-brand-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10" />
-
-                            {item.image && (
-                              <div className="relative h-44 overflow-hidden bg-gray-100">
-                                <SafeImg
-                                  src={item.image}
-                                  alt={item.name}
-                                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
-                                
-                                <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-white/90 backdrop-blur-sm text-[0.65rem] font-semibold text-brand-600 shadow-sm">
-                                  {section.category}
-                                </span>
-
-                                
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    addToCart({ id: item.name, name: item.name, price: item.price, image: item.image, source: "ogab" });
-                                    openCart();
-                                  }}
-                                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center text-brand-500 hover:bg-brand-500 hover:text-white hover:scale-110 transition-all duration-200 opacity-0 group-hover:opacity-100"
-                                  aria-label="Ajouter au panier"
-                                >
-                                  <ShoppingCart className="w-4 h-4" />
-                                </button>
-                              </div>
-                            )}
-
-                            <div className="p-5">
-                              
-                              <div className="flex items-start justify-between gap-3 mb-2.5">
-                                <h4 className="font-heading text-ink text-[0.95rem] font-bold leading-snug group-hover:text-brand-600 transition-colors flex-1">
-                                  {item.name}
-                                </h4>
-                                <span className="relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-50 text-brand-600 font-bold text-sm whitespace-nowrap shrink-0 group-hover:bg-brand-100 transition-colors">
-                                  <span className="text-[0.6rem] font-normal text-brand-400">CFA</span>
-                                  {item.price.replace(' FCFA', '')}
-                                </span>
-                              </div>
-
-                              {item.description && (
-                                <p className="text-gray-500 text-sm leading-relaxed line-clamp-2 mb-3">
-                                  {item.description}
-                                </p>
-                              )}
-
-                              
-                              <div className="flex items-center gap-2 pt-3 border-t border-gray-50 group-hover:border-brand-100 transition-colors">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    addToCart({ id: item.name, name: item.name, price: item.price, image: item.image, source: "ogab" });
-                                    openCart();
-                                  }}
-                                  className="flex items-center justify-center w-7 h-7 rounded-full bg-brand-500 text-white hover:bg-brand-600 hover:scale-110 transition-all duration-200 shrink-0"
-                                  aria-label="Ajouter au panier"
-                                >
-                                  <ShoppingCart className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedItem(fullItem);
-                                  }}
-                                  className="text-[0.7rem] font-semibold text-gray-400 uppercase tracking-wider hover:text-brand-500 transition-colors"
-                                >
-                                  Voir le détail
-                                </button>
-                                <svg className="w-3.5 h-3.5 ml-auto text-gray-300 group-hover:text-brand-400 transition-all group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                                </svg>
-                              </div>
-                            </div>
-                          </button>
-                        )
-                      })}
+                    <div className={styles.dishGrid}>
+                      {section.items.map((item) => (
+                        <CoverCard
+                          key={item.name}
+                          image={item.image}
+                          className={styles.dishCard}
+                          imageAction={
+                            <button
+                              type="button"
+                              tabIndex={-1}
+                              aria-hidden="true"
+                              className="absolute inset-0 cursor-pointer"
+                              onClick={() => setSelectedItem({ ...item, category: section.category })}
+                            />
+                          }
+                        >
+                          <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
+                            <span className="rounded-full border border-white/30 px-2.5 py-1 text-xs">{section.category}</span>
+                            <span>{item.price}</span>
+                          </div>
+                          <h4 className="font-heading text-xl font-bold leading-tight">{item.name}</h4>
+                          {item.description && (
+                            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/90">{item.description}</p>
+                          )}
+                          <div className="mt-4 flex items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedItem({ ...item, category: section.category })}
+                              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"
+                              aria-label={"Voir le détail : " + item.name}
+                            >
+                              Voir le détail <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                addToCart({ id: item.name, name: item.name, price: item.price, image: item.image, source: "ogab" });
+                                openCart();
+                              }}
+                              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 hover:bg-brand-50"
+                              aria-label={"Ajouter au panier : " + item.name}
+                            >
+                              <ShoppingCart className="size-5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </CoverCard>
+                      ))}
                     </div>
                   </motion.div>
                 ))}

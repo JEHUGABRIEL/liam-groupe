@@ -1,0 +1,65 @@
+.dishGrid {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 640px) {
+  .dishGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .dishGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .dishGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .dishGrid {
+    --dish-basis: 28%;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .dishCard {
+    flex: 1 1 var(--dish-basis);
+    max-width: 46%;
+    transition: flex-grow 720ms cubic-bezier(.33, 0, .25, 1);
+  }
+
+  .dishCard:is(:hover, :has(:focus-visible)) {
+    flex-grow: 4;
+  }
+
+  .dishCard:only-child {
+    flex-grow: 0;
+    flex-basis: var(--dish-basis);
+  }
+}
+
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  .dishGrid {
+    --dish-basis: 20.5%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dishCard {
+    transition: none;
+  }
+
+  .dishGrid .dishCard:is(:hover, :has(:focus-visible)) {
+    flex-grow: 1;
+  }
+
+  .dishGrid .dishCard:only-child {
+    flex-grow: 0;
+  }
+}

@@ -5,10 +5,27 @@ import { ArrowRight, ImageOff } from "lucide-react";
 import { DomainIcon } from "./DomainIcon";
 import { useLangPath } from "../lib/langPath";
 import SafeImg from "./SafeImg";
+import CoverCard from "./CoverCard";
 
-export default function DomainCard({ domain }) {
+export default function DomainCard({ domain, coverImage }) {
   const { t } = useTranslation();
   const p = useLangPath();
+  if (coverImage) {
+    return (
+      <CoverCard image={coverImage}>
+        <p className="mb-1 text-sm font-semibold uppercase tracking-wide">{t("domains.data." + domain.slug + ".category", domain.category)}</p>
+        <h3 className="font-heading text-xl font-bold">{t("domains.data." + domain.slug + ".name", domain.name)}</h3>
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/90">{t("domains.data." + domain.slug + ".shortDescription", domain.shortDescription)}</p>
+        <Link
+          to={p("/domaines/" + domain.slug)}
+          className="mt-3 inline-flex min-h-11 items-center gap-2 self-start font-semibold text-white hover:underline"
+        >
+          {t("common.discover")} <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </CoverCard>
+    );
+  }
+
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-card overflow-hidden flex flex-col hover:lift transition-all duration-300 group">
       <div className="relative h-56 overflow-hidden">

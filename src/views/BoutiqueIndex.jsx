@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "../lib/navLink";
 import SectionHeading from "../components/SectionHeading";
 import ProductCard from "../components/ProductCard";
 import HeroSlider from "../components/HeroSlider";
@@ -89,12 +88,7 @@ export default function BoutiqueIndex() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 stagger-children">
               {filtered.map((product) => (
                 <div key={product.slug} className="reveal">
-                  <Link
-                    to={p(`/boutique/${product.slug}`)}
-                    className="block no-underline"
-                  >
-                    <ProductCard product={product} linkTo={p(`/boutique/${product.slug}`)} />
-                  </Link>
+                  <ProductCard product={product} linkTo={p("/boutique/" + product.slug)} cover />
                 </div>
               ))}
             </div>
