@@ -87,3 +87,9 @@ Pour les remplacer par les vraies photos de LIAM Groupe :
 - La page Événements reproduit le filtre à trois onglets (Tous / À
   venir / Passés) avec bouton « S'inscrire » uniquement sur les
   événements à venir.
+
+## Souscription GFitness
+
+Démarrer LIAM Groupe API sur le port 8080 ou renseigner `API_URL` dans le fichier local `.env` du site. Next.js transmet les deux routes GFitness à Spring Boot. Configurer les variables publiques Supabase du même projet que le backend et autoriser l’URL de retour de la page GFitness dans Supabase Auth pour la confirmation par e-mail.
+
+Les cartes affichent les formules actives publiées par l’API. Après connexion, l’utilisateur confirme la formule sélectionnée. Le règlement se fait à la salle.

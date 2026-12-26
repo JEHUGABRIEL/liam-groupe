@@ -2,7 +2,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "../../lib/navLink";
-import { ImageOff, ImageIcon, Calendar, Check, Dumbbell, ArrowRight, UserPlus, Send, Loader2, Smartphone, CreditCard, X, ShoppingBag } from "lucide-react";
+import { ImageOff, ImageIcon, Calendar, Check, Dumbbell, ArrowRight, UserPlus, ShoppingBag } from "lucide-react";
 import { FacebookIcon, InstagramIcon, XIcon } from "../../components/SocialIcons";
 import { useTranslation } from "react-i18next";
 import EventCard from "../../components/EventCard";
@@ -10,24 +10,11 @@ import ProductCard from "../../components/ProductCard";
 import SafeImg from "../../components/SafeImg";
 import GalleryLightbox from "../../components/GalleryLightbox";
 import HeroSlider from "../../components/HeroSlider";
-import { supabase } from "../../lib/supabase.js";
+import { formatFitnessPrice } from "../../lib/fitnessPrice.js";
+import FitnessSubscriptionDialog from "./FitnessSubscriptionDialog.jsx";
 import { products as staticProducts } from "../../data/siteData.js";
 import { useLangPath } from "../../lib/langPath";
 import useScrollReveal from "../../hooks/useScrollReveal";
-import useFormValidation from "../../hooks/useFormValidation";
-
-const CONTACT_STORAGE_KEY = "gfit-registration-data";
-
-const getSavedRegistrationData = () => {
-  try {
-    const d = JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY) || "{}");
-    return { name: d.name || "", email: d.email || "", phone: d.phone || "", plan: d.plan || "" };
-  } catch {
-    return { name: "", email: "", phone: "", plan: "" };
-  }
-};
-
-
 export default function FitnessDomain({ domain, events }) {
   const { t } = useTranslation();
   const p = useLangPath();
@@ -35,12 +22,9 @@ export default function FitnessDomain({ domain, events }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [programIdx, setProgramIdx] = useState(0);
   const [programPaused, setProgramPaused] = useState(false);
-  const [regForm, setRegForm] = useState(getSavedRegistrationData());
-  const [showForm, setShowForm] = useState(false);
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  const [formLoading, setFormLoading] = useState(false);
-  const [toast, setToast] = useState(null);
-  const { errors, touched, hasErrors, validateField, handleBlur, validateAll, resetValidation, setFieldError } = useFormValidation();
+  const [plans, setPlans] = useState(null);
+  const [plansFailed, setPlansFailed] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState(null);
   const programsRef = useScrollReveal();
   const pricingRef = useScrollReveal();
   const galleryRef = useScrollReveal();
@@ -50,45 +34,23 @@ export default function FitnessDomain({ domain, events }) {
   const [galleryPaused, setGalleryPaused] = useState(false);
 
   
-  const updateAndSave = (field, value) => {
-    setRegForm(p => {
-      const next = { ...p, [field]: value };
-      localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify({ name: next.name, email: next.email, phone: next.phone, plan: next.plan }));
-      return next;
-    });
-    
-    setFieldError(field, value);
-  };
-
-  
-  const closeForm = () => {
-    setShowForm(false);
-    setTimeout(() => {
-      setFormSubmitted(false);
-      setFormLoading(false);
-      resetValidation();
-      setRegForm(getSavedRegistrationData());
-    }, 450);
-  };
-
-  
   useEffect(() => {
-    if (showForm) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
+    const controller = new AbortController();
+    async function loadPlans() {
+      try {
+        const response = await fetch("/api/fitness/plans", { signal: controller.signal });
+        if (!response.ok) throw new Error("Formules indisponibles");
+        const result = await response.json();
+        if (!Array.isArray(result)) throw new Error("Réponse inattendue");
+        setPlans(result);
+      } catch {
+        if (!controller.signal.aborted) setPlansFailed(true);
+      }
     }
-    return () => { document.body.style.overflow = ""; };
-  }, [showForm]);
+    loadPlans();
+    return () => controller.abort();
+  }, []);
 
-  
-  useEffect(() => {
-    if (!toast) return;
-    const tm = setTimeout(() => setToast(null), 4000);
-    return () => clearTimeout(tm);
-  }, [toast]);
-
-  
   useEffect(() => {
     if (domain.programs.length <= 1 || programPaused) return;
     const id = setInterval(() => {
@@ -345,342 +307,39 @@ export default function FitnessDomain({ domain, events }) {
       )}
 
       
-      {domain.pricing && (
-        <section className="py-16 px-6 bg-gray-50" ref={pricingRef}>
-          <div className="max-w-6xl mx-auto">
-            <div className="mb-14 text-center reveal">
-              <span className="text-brand-500 text-xs font-bold tracking-[0.3em] uppercase">Tarifs</span>
-              <h2 className="font-body font-bold uppercase text-4xl text-ink mt-3 tracking-tight">Rejoins la salle</h2>
-              <p className="text-gray-500 text-sm mt-3 max-w-lg mx-auto">
-                Choisis le plan qui te correspond et inscris-toi dès aujourd&apos;hui
-              </p>
-            </div>
-
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 stagger-children max-w-5xl mx-auto">
-              {domain.pricing.map((plan) => {
-                const isFeatured = plan.featured;
-                return (
-                  <div
-                    key={plan.plan}
-                    className={`reveal relative flex flex-col rounded-2xl transition-all duration-300 ${
-                      isFeatured
-                        ? "bg-gradient-to-b from-brand-500 to-brand-600 text-white scale-105 shadow-xl ring-4 ring-brand-300/50"
-                        : "bg-white text-ink border border-gray-200 hover:shadow-lg hover:-translate-y-1"
-                    }`}
-                  >
-                    
-                    {isFeatured && (
-                      <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
-                        <span className="inline-flex items-center gap-1.5 bg-white text-brand-600 text-xs font-bold uppercase tracking-wide px-4 py-1.5 rounded-full shadow-lg">
-                          <Smartphone className="w-3.5 h-3.5" />
-                          Le plus populaire
-                        </span>
-                      </div>
-                    )}
-
-                    
-                    <div className="p-8 pb-4">
-                      <h3 className={`font-heading font-bold text-lg ${isFeatured ? "text-white" : "text-ink"}`}>{plan.plan}</h3>
-                      <div className="mt-4 flex items-baseline gap-1">
-                        <span className={`font-body font-bold text-5xl tracking-tight ${isFeatured ? "text-white" : "text-brand-500"}`}>
-                          {plan.price}
-                        </span>
-                        {!isFeatured && <span className="text-gray-400 text-sm">/mois</span>}
-                      </div>
-                    </div>
-
-                    
-                    <div className="px-8 pb-6 flex-1">
-                      <ul className="space-y-3.5">
-                        {plan.features.map((f, i) => (
-                          <li key={i} className={`flex items-start gap-3 text-sm ${isFeatured ? "text-white/85" : "text-gray-600"}`}>
-                            <span className={`mt-0.5 rounded-full p-0.5 ${isFeatured ? "bg-white/20 text-white" : "bg-brand-50 text-brand-500"}`}>
-                              <Check className="w-3.5 h-3.5" />
-                            </span>
-                            <span>{f}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    
-                    <div className="px-8 pb-8">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          updateAndSave("plan", plan.plan);
-                          setShowForm(true);
-                          setTimeout(() => {
-                            document.getElementById("gfit-reg-name")?.focus();
-                          }, 100);
-                        }}
-                        className={`w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-sm uppercase tracking-wide transition-all ${
-                          isFeatured
-                            ? "bg-white text-brand-600 hover:bg-white/90 shadow-lg"
-                            : "bg-brand-500 text-white hover:bg-brand-600 shadow-md hover:shadow-lg"
-                        }`}
-                      >
-                        <UserPlus className="w-4 h-4" />
-                        S&apos;inscrire
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
+      <section className="py-16 px-6 bg-gray-50" ref={pricingRef}>
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-14 text-center reveal">
+            <span className="text-brand-500 text-xs font-bold tracking-[0.3em] uppercase">Tarifs</span>
+            <h2 className="font-body font-bold uppercase text-4xl text-ink mt-3 tracking-tight">Rejoins la salle</h2>
+            <p className="text-gray-500 text-sm mt-3">Choisis ta formule d&apos;abonnement GFitness.</p>
           </div>
-        </section>
-      )}
-
-      
-      <AnimatePresence>
-        {showForm && (
-          <motion.div
-            key="gfit-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
-            onClick={closeForm}
-          />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {showForm && (
-          <motion.div
-            id="gfit-registration-form"
-            initial={{ opacity: 0, scale: 0.93 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.93 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-6"
-          >
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-2xl p-8 md:p-10 relative max-w-2xl w-full max-h-[85vh] overflow-y-auto">
-              
-              <button
-                type="button"
-                onClick={closeForm}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-400 hover:text-gray-600 flex items-center justify-center transition-all duration-200"
-                aria-label="Fermer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <div className="text-center mb-8">
-                <div className="w-14 h-14 rounded-full bg-brand-50 text-brand-500 flex items-center justify-center mx-auto mb-4">
-                  <CreditCard className="w-6 h-6" />
-                </div>
-                <h3 className="font-heading font-bold text-xl text-ink">Formulaire d&apos;inscription</h3>
-                <p className="text-gray-500 text-sm mt-1">Remplis ce formulaire pour rejoindre G-Fitness</p>
-              </div>
-
-              {formSubmitted ? (
-                <div className="text-center py-8">
-                  <div className="w-16 h-16 rounded-full bg-green-50 text-green-500 flex items-center justify-center mx-auto mb-4">
-                    <Check className="w-8 h-8" />
-                  </div>
-                  <h4 className="font-heading font-bold text-lg text-ink">Inscription envoyée !</h4>
-                  <p className="text-gray-500 text-sm mt-2 max-w-sm mx-auto">
-                    Merci ! Nous te contacterons très vite pour confirmer ton abonnement.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => { localStorage.removeItem(CONTACT_STORAGE_KEY); setFormSubmitted(false); resetValidation(); setRegForm({ name: "", email: "", phone: "", plan: "" }); }}
-                    className="mt-6 text-sm text-brand-500 font-semibold hover:underline"
-                  >
-                    Nouvelle inscription
-                  </button>
-                </div>
-              ) : (
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const submitErrors = validateAll(regForm);
-                    if (submitErrors.name || submitErrors.email || !regForm.plan) return;
-                    setFormLoading(true);
-                    try {
-                      const { error } = await supabase.from("registrations").insert({
-                        name: regForm.name,
-                        email: regForm.email,
-                        phone: regForm.phone,
-                        plan: regForm.plan,
-                        domain: domain.name,
-                        page: "fitness",
-                      });
-                      if (error) throw error;
-                      localStorage.removeItem(CONTACT_STORAGE_KEY);
-                      setFormSubmitted(true);
-                      setToast({ message: "Inscription réussie ! Nous te contacterons très vite.", type: "success" });
-                    } catch (err) {
-                      console.error("Erreur inscription:", err);
-                      setToast({ message: "Erreur lors de l'inscription. Veuillez réessayer.", type: "error" });
-                    } finally {
-                      setFormLoading(false);
-                    }
-                  }}
-                  className="space-y-5"
-                >
-                  
-                  <div>
-                    <label className="block text-sm font-semibold text-ink mb-3">
-                      Choisis ton abonnement <span className="text-red-400">*</span>
-                    </label>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      {domain.pricing.map((plan) => {
-                        const isSelected = regForm.plan === plan.plan;
-                        return (
-                          <label
-                            key={plan.plan}
-                            className={`relative flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                              isSelected
-                                ? "border-brand-500 bg-brand-50/60 shadow-sm"
-                                : "border-gray-200 bg-white hover:border-gray-300"
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="gfit-plan"
-                              value={plan.plan}
-                              checked={isSelected}
-                              onChange={() => updateAndSave("plan", plan.plan)}
-                              className="mt-0.5 accent-brand-500"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className={`font-semibold text-sm ${isSelected ? "text-brand-600" : "text-ink"}`}>
-                                  {plan.plan}
-                                </span>
-                                <span className={`font-bold text-sm ${isSelected ? "text-brand-600" : "text-brand-500"}`}>
-                                  {plan.price}
-                                  {!plan.featured && <span className="font-normal text-gray-400 text-xs">/mois</span>}
-                                </span>
-                              </div>
-                              {plan.featured && (
-                                <span className="inline-block mt-1 text-xs font-semibold text-brand-500 bg-brand-100 px-2 py-0.5 rounded-full">
-                                  Le plus populaire
-                                </span>
-                              )}
-                            </div>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                      <label htmlFor="gfit-reg-name" className="block text-sm font-semibold text-ink mb-1.5">
-                        Nom complet <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        id="gfit-reg-name"
-                        type="text"
-                        required
-                        value={regForm.name}
-                        onChange={(e) => updateAndSave("name", e.target.value)}
-                        onBlur={() => handleBlur("name", regForm)}
-                        placeholder="Jean Dupont"
-                        className={`w-full px-4 py-3 rounded-xl bg-white text-sm outline-none transition-all placeholder:text-gray-300 ${
-                          errors.name && touched.name
-                            ? "border-2 border-red-300 focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
-                            : "border-2 border-gray-200 focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
-                        }`}
-                      />
-                      {errors.name && touched.name && (
-                        <p className="text-red-500 text-xs mt-1.5">{errors.name}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="gfit-reg-email" className="block text-sm font-semibold text-ink mb-1.5">
-                        Email <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        id="gfit-reg-email"
-                        type="email"
-                        required
-                        value={regForm.email}
-                        onChange={(e) => updateAndSave("email", e.target.value)}
-                        onBlur={() => handleBlur("email", regForm)}
-                        placeholder="jean@email.com"
-                        className={`w-full px-4 py-3 rounded-xl bg-white text-sm outline-none transition-all placeholder:text-gray-300 ${
-                          errors.email && touched.email
-                            ? "border-2 border-red-300 focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
-                            : "border-2 border-gray-200 focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
-                        }`}
-                      />
-                      {errors.email && touched.email && (
-                        <p className="text-red-500 text-xs mt-1.5">{errors.email}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="gfit-reg-phone" className="block text-sm font-semibold text-ink mb-1.5">
-                      Téléphone
-                    </label>                      <input
-                        id="gfit-reg-phone"
-                        type="tel"
-                        value={regForm.phone}
-                        onChange={(e) => updateAndSave("phone", e.target.value)}
-                        onBlur={() => handleBlur("phone", regForm)}
-                        placeholder="+236 XX XX XX XX"
-                        className={`w-full px-4 py-3 rounded-xl bg-white text-sm outline-none transition-all placeholder:text-gray-300 ${
-                          errors.phone && touched.phone
-                            ? "border-2 border-red-300 focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
-                            : "border-2 border-gray-200 focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
-                        }`}
-                      />
-                      {errors.phone && touched.phone && (
-                        <p className="text-red-500 text-xs mt-1.5">{errors.phone}</p>
-                      )}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={formLoading || !regForm.plan || hasErrors}
-                    className={`w-full inline-flex items-center justify-center gap-2 py-4 rounded-xl font-bold text-sm uppercase tracking-wide transition-all ${
-                      formLoading || !regForm.plan
-                        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                        : "bg-brand-500 text-white hover:bg-brand-600 shadow-lg hover:shadow-xl"
-                    }`}
-                  >
-                    {formLoading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Envoi en cours…
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4" />
-                        Valider mon inscription
-                      </>
-                    )}
-                  </button>
-
-                  <p className="text-xs text-gray-400 text-center">
-                    En soumettant ce formulaire, tu acceptes d&apos;être contacté par G-Fitness.
-                  </p>
-                </form>
-              )}
-              
-              <div className="text-center mt-6">
+          {plansFailed && <p role="alert" className="text-center text-gray-600">Les formules sont indisponibles pour le moment. Réessaie plus tard.</p>}
+          {!plansFailed && plans === null && <p role="status" className="text-center text-gray-600">Chargement des formules…</p>}
+          {plans?.length === 0 && <p className="text-center text-gray-600">Aucune formule disponible actuellement.</p>}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {plans?.map((plan) => (
+              <div key={plan.id} className="flex flex-col p-8 rounded-2xl bg-white border border-gray-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                <h3 className="font-heading font-bold text-lg text-ink">{plan.name}</h3>
+                <p className="mt-4 font-body font-bold text-4xl tracking-tight text-brand-500">{formatFitnessPrice(plan.price)}</p>
+                <p className="mt-1 text-sm text-gray-500">{plan.durationDays} jours</p>
+                <p className="mt-4 mb-6 text-sm text-gray-600 flex-1">{plan.description}</p>
                 <button
                   type="button"
-                  onClick={closeForm}
-                  className="text-sm text-gray-400 hover:text-gray-600 transition-colors underline underline-offset-2"
+                  onClick={() => setSelectedPlan(plan)}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-sm uppercase tracking-wide bg-brand-500 text-white hover:bg-brand-600 transition-colors"
                 >
-                  Annuler et fermer
+                  <UserPlus className="w-4 h-4" />
+                  Souscrire
                 </button>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      
+      {selectedPlan && <FitnessSubscriptionDialog plan={selectedPlan} onClose={() => setSelectedPlan(null)} />}
+
       <section className="py-16 px-8 bg-white" ref={weekRef}>
         <div className="max-w-6xl mx-auto">
           <div className="mb-14 reveal">
@@ -702,7 +361,7 @@ export default function FitnessDomain({ domain, events }) {
                   description: "Course solidaire de 10 km à travers Bangui. Inscription ouverte à tous les niveaux. Médailles et lots à gagner !",
                   date: "15 Août 2026",
                   location: "Bangui — Départ Place de la République",
-                  image: "/images/gfitness/heros/gfitness-hero-3.jpg",
+                  image: "/images/g_fitness/711744946_1616380387160947_5725491531577466523_n.jpg",
                   category: "G-Fitness",
                   status: "a_venir",
                 }}
@@ -714,7 +373,7 @@ export default function FitnessDomain({ domain, events }) {
                   description: "Viens essayer gratuitement tous nos cours et découvrir la salle. Coaching offert et cadeaux de bienvenue pour les nouveaux membres.",
                   date: "5 Septembre 2026",
                   location: "G-Fitness — Bangui",
-                  image: "/images/gfitness/heros/gfitness-hero-4.jpg",
+                  image: "/images/g_fitness/714981358_1616380930494226_1829822373555974905_n.jpg",
                   category: "G-Fitness",
                   status: "a_venir",
                 }}
@@ -806,23 +465,6 @@ export default function FitnessDomain({ domain, events }) {
       </section>
 
       
-      {toast && (
-        <div
-          className={`fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-xl shadow-xl text-sm font-medium animate-fade-up flex items-center gap-2 ${
-            toast.type === "error"
-              ? "bg-red-500 text-white"
-              : "bg-green-600 text-white"
-          }`}
-        >
-          {toast.type === "success" ? (
-            <Check className="w-4 h-4 shrink-0" />
-          ) : (
-            <span className="w-4 h-4 shrink-0 flex items-center justify-center text-xs font-bold">!</span>
-          )}
-          {toast.message}
-        </div>
-      )}
-
     </div>
   );
 }

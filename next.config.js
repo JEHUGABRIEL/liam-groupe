@@ -1,7 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async rewrites() {
+    const apiUrl = (process.env.API_URL || "http://127.0.0.1:8080").replace(/[/]+$/, "");
     return [
+      ...["plans", "subscriptions"].map((route) => ({
+        source: "/api/fitness/" + route,
+        destination: apiUrl + "/api/fitness/" + route,
+      })),
       {
         source: "/favicon.ico",
         destination: "/favicon.png",
