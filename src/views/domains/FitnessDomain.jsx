@@ -74,26 +74,18 @@ export default function FitnessDomain({ domain, events }) {
 
   const SLIDE_TEXTS = [
     {
-      eyebrow: (
-        <span className="inline-flex items-center gap-2 text-brand-500 font-body text-xs font-bold tracking-[0.35em] uppercase">
-          <Dumbbell className="w-4 h-4" /> Salle de Fitness — Bangui
-        </span>
-      ),
       title: "G-FITNESS",
       description: "Une salle de fitness moderne au cœur de Bangui. Cours collectifs, coaching personnalisé et musculation, ouverte à tous.",
     },
     {
-      eyebrow: "COURS COLLECTIFS",
       title: "Zumba, Step & Yoga",
       description: "Des séances dynamiques pour tous les niveaux, plusieurs fois par semaine. Viens bouger avec nous !",
     },
     {
-      eyebrow: "COACHING",
       title: "Coachs certifiés",
       description: "Un suivi personnalisé pour atteindre tes objectifs, avec nos coachs professionnels et passionnés.",
     },
     {
-      eyebrow: "MUSCULATION",
       title: "Plateau complet",
       description: "Matériel moderne, haltères, machines guidées. Accès libre 6 jours sur 7 dans une ambiance motivante.",
     },

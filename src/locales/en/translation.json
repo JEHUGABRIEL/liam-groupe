@@ -31,7 +31,6 @@
           "type": "gradient",
           "value": "from-brand-700 via-ink to-ink-900"
         },
-        "eyebrow": "Innovation · Ambition · Mission",
         "title": "Let's build together",
         "titleAccent": "the Central Africa of tomorrow"
       },
@@ -46,7 +45,6 @@
           "type": "pattern",
           "value": "dots"
         },
-        "eyebrow": "Sports · Health · Empowerment",
         "title": "Sports as a catalyst",
         "titleAccent": "for women's empowerment"
       },
@@ -60,7 +58,6 @@
           "type": "gradient",
           "value": "from-ink-900 via-ink to-ink-900"
         },
-        "eyebrow": "Gastronomy · Culture · Solidarity",
         "title": "Celebrating the richness",
         "titleAccent": "of Central African cuisine"
       },
@@ -70,7 +67,6 @@
           "type": "gradient",
           "value": "from-ink-900 via-brand-800/40 to-ink"
         },
-        "eyebrow": "Training · Employment · Future",
         "title": "Training youth",
         "titleAccent": "to build tomorrow"
       },
@@ -90,7 +86,6 @@
           "type": "pattern",
           "value": "grid"
         },
-        "eyebrow": "Partnership · Commitment · Impact",
         "title": "Join the adventure",
         "titleAccent": "human and supportive"
       },
@@ -100,7 +95,6 @@
           "type": "pattern",
           "value": "waves"
         },
-        "eyebrow": "Leadership · Empowerment · Success",
         "title": "Women's entrepreneurship",
         "titleAccent": "for a thriving Central Africa"
       },
@@ -110,7 +104,6 @@
           "type": "gradient",
           "value": "from-ink-900 via-violet-950/50 to-ink"
         },
-        "eyebrow": "Media · Visibility · Reach",
         "title": "Giving visibility",
         "titleAccent": "to Central African talent"
       },
@@ -120,7 +113,6 @@
           "type": "pattern",
           "value": "crosshatch"
         },
-        "eyebrow": "Culture · Galas · Gathering",
         "title": "Celebrating the richness",
         "titleAccent": "of Central African culture"
       },
@@ -130,7 +122,6 @@
           "type": "gradient",
           "value": "from-ink-900 via-brand-700/40 to-ink-900"
         },
-        "eyebrow": "Education · Training · Future",
         "title": "Investing in education",
         "titleAccent": "for Central African youth"
       }
@@ -273,12 +264,10 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "Our products",
           "title": "The LIAM Groupe Shop",
           "description": "Caps, bags, t-shirts and accessories in LIAM Groupe and G-Fitness colors. Support our mission by wearing our colors!"
         },
         {
-          "eyebrow": "Quality & Commitment",
           "title": "Products with a purpose",
           "description": "Every purchase helps fund our social programs in the Central African Republic."
         }
@@ -300,17 +289,14 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "Our reason for being",
           "title": "Innovation · Ambition · Mission",
           "description": "Founded in 2015 in Bangui, LIAM Groupe is a Central African NGO working for sustainable community development through social innovation, sports, female entrepreneurship, and culture."
         },
         {
-          "eyebrow": "Our vision",
           "title": "A Central Africa where everyone thrives",
           "description": "A Central Africa where every woman and young person has the tools to thrive and actively contribute to national development."
         },
         {
-          "eyebrow": "Our team",
           "title": "The faces of LIAM Groupe",
           "description": "A passionate and determined team that puts its expertise at the service of the Central African community."
         }
@@ -502,17 +488,14 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "Our actions",
           "title": "Areas of intervention",
           "description": "LIAM Groupe focuses its actions on complementary areas for a global and sustainable impact in the Central African Republic."
         },
         {
-          "eyebrow": "Sports & Well-being",
           "title": "G-Fitness",
           "description": "Promoting health and well-being through sports, with programs tailored for women and youth in Bangui."
         },
         {
-          "eyebrow": "Training & Employment",
           "title": "Training youth to build tomorrow",
           "description": "Practical, job-oriented training programs to give Central African youth the keys to employment and success."
         }
@@ -527,12 +510,10 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "Events",
           "title": "Our events",
           "description": "Conferences, sports tournaments, charity galas, cooking workshops… Discover the calendar of our events."
         },
         {
-          "eyebrow": "Join us",
           "title": "Be part of the change!",
           "description": "Sports tournaments, workshops, conferences… There's something for everyone. Sign up and be part of the change."
         }
@@ -560,12 +541,10 @@
     "hero": {
       "slides": [
         {
-          "eyebrow": "News",
           "title": "Our news",
           "description": "Follow the latest news from LIAM Groupe: projects, partnerships, events and impact of our actions on the ground."
         },
         {
-          "eyebrow": "Stay informed",
           "title": "The story of our mission",
           "description": "Discover our impact reports, beneficiary stories, and behind-the-scenes of our programs across the CAR."
         }
