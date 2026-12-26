@@ -13,7 +13,7 @@ export default function ProductCard({ product, linkTo, cover = false }) {
   const handleAddToCart = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart({ id: product.slug, name: product.name, price: product.price, image: product.image, source: "boutique" });
+    addToCart({ id: product.id, name: product.name, price: product.price, priceAmount: product.priceAmount, image: product.image, source: "boutique" });
     openCart();
   };
 

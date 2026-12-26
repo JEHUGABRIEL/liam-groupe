@@ -8,6 +8,7 @@ import EventCard from "../../components/EventCard";
 import GalleryLightbox from "../../components/GalleryLightbox";
 import SafeImg from "../../components/SafeImg";
 import HeroSlider from "../../components/HeroSlider";
+import { useRestaurantMenu } from "../../hooks/useCatalog";
 import { useTestimonials } from "../../hooks/useSiteData";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import { useCart } from "../../lib/cartContext";
@@ -18,6 +19,7 @@ import BrushTitle from "../../components/BrushTitle";
 
 export default function RestaurantDomain({ domain, events }) {
   const { t } = useTranslation();
+  const { data: menu = [], error: menuError } = useRestaurantMenu();
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
   const [menuCategory, setMenuCategory] = useState(null);
@@ -251,7 +253,7 @@ export default function RestaurantDomain({ domain, events }) {
       </section>
 
       
-      {domain.menu && (
+      {menu && (
         <section className="py-16 px-6 bg-gray-50" ref={menuRef}>
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12 reveal">
@@ -275,7 +277,8 @@ export default function RestaurantDomain({ domain, events }) {
               >
                 Tout voir
               </button>
-              {domain.menu.map((section) => (
+              {menuError && <p role="alert">{menuError.message}</p>}
+              {menu.map((section) => (
                 <button
                   key={section.category}
                   type="button"
@@ -293,7 +296,7 @@ export default function RestaurantDomain({ domain, events }) {
 
             
             <AnimatePresence mode="wait">
-              {domain.menu
+              {menu
                 .filter((section) => !menuCategory || section.category === menuCategory)
                 .map((section) => (
                   <motion.div
@@ -308,7 +311,7 @@ export default function RestaurantDomain({ domain, events }) {
                     <div className={styles.dishGrid}>
                       {section.items.map((item) => (
                         <CoverCard
-                          key={item.name}
+                          key={item.id}
                           image={item.image}
                           className={styles.dishCard}
                           imageAction={
@@ -341,7 +344,7 @@ export default function RestaurantDomain({ domain, events }) {
                             <button
                               type="button"
                               onClick={() => {
-                                addToCart({ id: item.name, name: item.name, price: item.price, image: item.image, source: "ogab" });
+                                addToCart({ id: item.id, name: item.name, price: item.price, priceAmount: item.priceAmount, image: item.image, source: "ogab" });
                                 openCart();
                               }}
                               className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 hover:bg-brand-50"
@@ -615,16 +618,14 @@ export default function RestaurantDomain({ domain, events }) {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => {
-                        const phone = (domain.restaurantInfo?.phone || "+236 76 03 03 03").replace(/\s/g, "").replace("+", "")
-                        const message = encodeURIComponent(
-                          `Bonjour ! Je souhaite commander : ${selectedItem.name} (${selectedItem.price})`
-                        )
-                        window.open(`https://wa.me/${phone}?text=${message}`, "_blank")
+                        addToCart({ ...selectedItem, source: "ogab" });
+                        setSelectedItem(null);
+                        openCart();
                       }}
                       className="w-full inline-flex items-center justify-center gap-2.5 bg-brand-500 text-white font-semibold px-6 py-4 rounded-xl hover:bg-brand-600 hover:shadow-lg hover:shadow-brand-500/20 transition-all active:scale-[0.98]"
                     >
                       <ShoppingCart className="w-5 h-5" />
-                      Commander sur WhatsApp
+                      Ajouter au panier
                     </motion.button>
                     <button
                       type="button"

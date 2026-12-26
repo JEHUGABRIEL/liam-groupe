@@ -3,10 +3,10 @@ import { Link } from "../lib/navLink"
 import { useParams, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useLang, langPath } from "../lib/langPath";
-import { ArrowLeft, ShoppingBag, Tag, ImageOff, MessageSquare, Plus } from "lucide-react";
+import { ArrowLeft, ShoppingBag, Tag, ImageOff, Plus } from "lucide-react";
 import ProductCard from "../components/ProductCard";
 import SafeImg from "../components/SafeImg";
-import { products as staticProducts } from "../data/siteData";
+import { useProducts } from "../hooks/useCatalog";
 import useScrollReveal from "../hooks/useScrollReveal";
 import { useCart } from "../lib/cartContext";
 
@@ -15,6 +15,7 @@ export default function ProductDetail() {
   const { slug } = useParams();
   const lang = useLang();
   const { addItem: addToCart, openCart } = useCart();
+  const { data: staticProducts = [], isPending, error } = useProducts();
   const product = staticProducts.find((p) => p.slug === slug);
   const related = staticProducts
     .filter((p) => p.slug !== slug && p.category === product?.category)
@@ -23,17 +24,13 @@ export default function ProductDetail() {
   const contentRef = useScrollReveal();
   const relatedRef = useScrollReveal();
 
-  if (staticProducts.length > 0 && !product) {
-    router.replace(langPath(lang, "/boutique"));
-    return null;
-  }
 
   const scrollToContact = () => {
     router.push(langPath(lang, "/#contact"));
   };
 
   if (!product) {
-    return null;
+    return <p role="status" className="px-6 pt-32 pb-12">{isPending ? "Chargement…" : error?.message || "Produit introuvable."}</p>;
   }
 
   return (
@@ -96,7 +93,7 @@ export default function ProductDetail() {
                 <div className="flex flex-col sm:flex-row gap-4 mt-auto pt-6 border-t border-gray-100">
                   <button
                     onClick={() => {
-                      addToCart({ id: product.slug, name: product.name, price: product.price, image: product.image, source: "boutique" });
+                      addToCart({ id: product.id, name: product.name, price: product.price, priceAmount: product.priceAmount, image: product.image, source: "boutique" });
                       openCart();
                     }}
                     className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-semibold transition-all hover:shadow-lg hover:shadow-brand-500/20 active:scale-[0.97]"
@@ -106,22 +103,13 @@ export default function ProductDetail() {
                   </button>
                   <button
                     onClick={() => {
-                      addToCart({ id: product.slug, name: product.name, price: product.price, image: product.image, source: "boutique" });
+                      addToCart({ id: product.id, name: product.name, price: product.price, priceAmount: product.priceAmount, image: product.image, source: "boutique" });
                     }}
                     className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full border-2 border-gray-200 hover:border-brand-300 hover:bg-brand-50/50 text-gray-700 hover:text-brand-600 font-semibold transition-all active:scale-[0.97]"
                   >
                     <Plus className="w-4 h-4" />
                     Ajouter au panier
                   </button>
-                  <a
-                    href={`https://wa.me/23676000000?text=${encodeURIComponent(`Bonjour LIAM Groupe, je suis intéressé(e) par le produit "${product.name}" (${product.price}).`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full border-2 border-gray-200 hover:border-brand-300 text-gray-700 hover:text-brand-600 font-semibold transition-all active:scale-[0.97]"
-                  >
-                    <MessageSquare className="w-4 h-4" />
-                    WhatsApp
-                  </a>
                 </div>
 
                 

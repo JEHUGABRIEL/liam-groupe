@@ -1,6 +1,9 @@
 "use client";
 import { useState, useEffect, useCallback, useMemo, memo, startTransition } from "react";
 import { useTranslation, Trans } from "react-i18next";
+import { apiRequest, jsonRequest } from "../../lib/api/client.ts";
+import { menuCategories } from "../../hooks/useCatalog";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase.js";
 import { computeEventStatus } from "../../lib/utils.js";
 import AdminImageUpload from "./AdminImageUpload";
@@ -102,7 +105,7 @@ function buildTableConfig(t) {
       orderField: "order_index",
       fields: [
         { key: "domain_slug", label: fl("domain_slug"), type: "select", options: ["ogab"], required: true },
-        { key: "category", label: fl("category"), type: "select", options: ["Entrées", "Plats", "Desserts", "Boissons"], required: true },
+        { key: "category", label: fl("category"), type: "select", options: Object.values(menuCategories), required: true },
         { key: "name", label: fl("name"), type: "text", required: true },
         { key: "description", label: fl("description"), type: "textarea" },
         { key: "price", label: fl("price"), type: "text" },
@@ -135,6 +138,24 @@ function buildTableConfig(t) {
       ],
     },
   };
+}
+
+const catalogRoutes = { products: "/api/admin/shop/products", menu_items: "/api/admin/restaurant/menu" };
+
+function catalogRow(table, item, order_index) {
+  return {...item, order_index, image: item.imageUrl, price: String(item.price),
+    ...(table === "menu_items" ? {domain_slug: "ogab", category: menuCategories[item.category]} : {}),
+    availability: (item.active ?? item.available) ? "Disponible" : "Désactivé"};
+}
+
+function catalogInput(table, fields) {
+  const price = fields.price.replace(/[\s\u00A0\u202F]/g, "").replace(/FCFA$/i, "").replace(",", ".");
+  if (!/^\d+(?:\.\d{1,2})?$/.test(price)) throw new Error("Saisissez un prix valide en FCFA.");
+  const common = { name: fields.name, description: fields.description || null, price: Number(price), imageUrl: fields.image || null };
+  const active = fields.availability !== "Désactivé";
+  if (table === "products") return {...common, slug: fields.slug, category: fields.category, domain: fields.domain || null, active};
+  const category = Object.keys(menuCategories).find((key) => menuCategories[key] === fields.category);
+  return {...common, category, available: active};
 }
 
 const TABLE_COLS = {
@@ -347,7 +368,11 @@ export default function AdminContentManager({ table }) {
 
   // La config des tables est recréée uniquement quand la langue change
   const TABLES = useMemo(() => buildTableConfig(t), [lang]);
-  const config = TABLES[table];
+  const catalogRoute = catalogRoutes[table];
+  const queryClient = useQueryClient();
+  const config = useMemo(() => { const base = TABLES[table]; return catalogRoute ? {...base,
+    fields: [...base.fields, {key: "availability", label: "Disponibilité", type: "select", options: ["Disponible", "Désactivé"]}]} : base;
+  }, [TABLES, table, catalogRoute]);
   const columns = TABLE_COLS[table] || [];
 
   const [rows, setRows] = useState([]);
@@ -373,6 +398,14 @@ export default function AdminContentManager({ table }) {
 
   const load = useCallback(async () => {
     setLoading(true);
+    if (catalogRoute) {
+      try {
+        const data = await apiRequest(catalogRoute, { requireAuth: true });
+        setRows(data.map((item, index) => catalogRow(table, item, index)));
+      } catch (error) { setToast({message: error.message, type: "error"}); }
+      finally { setLoading(false); }
+      return;
+    }
     const { data, error } = await supabase
       .from(table)
       .select("*")
@@ -391,7 +424,7 @@ export default function AdminContentManager({ table }) {
       setRows(corrected);
     }
     setLoading(false);
-  }, [table]);
+  }, [table, catalogRoute]);
 
   useEffect(() => {
     startTransition(() => load());
@@ -409,7 +442,7 @@ export default function AdminContentManager({ table }) {
       if (f.type === "gallery") {
         vals[f.key] = isNew ? [] : (Array.isArray(editing[f.key]) ? [...editing[f.key]] : []);
       } else if (isNew) {
-        vals[f.key] = "";
+        vals[f.key] = catalogRoute && f.type === "select" ? f.options[0] : "";
       } else {
         vals[f.key] = editing[f.key] ?? "";
       }
@@ -418,7 +451,7 @@ export default function AdminContentManager({ table }) {
       setFormValues(vals);
       setFormDirty(false);
     });
-  }, [editing, config.fields]);
+  }, [editing, config.fields, catalogRoute]);
 
   // Reset page quand les filtres changent
   useEffect(() => {
@@ -452,9 +485,19 @@ export default function AdminContentManager({ table }) {
       payload.order_index = rows.length;
     }
 
-    const { error } = editing === "new"
-      ? await supabase.from(table).insert(payload)
-      : await supabase.from(table).update(payload).eq("id", editing.id);
+    let error;
+    if (catalogRoute) {
+      try {
+        const isNew = editing === "new";
+        await apiRequest(catalogRoute + (isNew ? "" : "/" + editing.id), {
+          ...jsonRequest(isNew ? "POST" : "PUT", catalogInput(table, payload)), requireAuth: true,
+        });
+        queryClient.invalidateQueries({queryKey: ["spring"]});
+      } catch (failure) { error = failure; }
+    } else {
+      ({error} = editing === "new" ? await supabase.from(table).insert(payload)
+        : await supabase.from(table).update(payload).eq("id", editing.id));
+    }
 
     setSaving(false);
     if (error) {
@@ -465,7 +508,7 @@ export default function AdminContentManager({ table }) {
       setFormDirty(false);
       load();
     }
-  }, [formValues, config.fields, editing, rows.length, table, t, load]);
+  }, [formValues, config.fields, editing, rows.length, table, t, load, catalogRoute, queryClient]);
 
   const closeModal = useCallback(() => {
     if (formDirty) { setConfirmClose(true); return; }
@@ -490,7 +533,15 @@ export default function AdminContentManager({ table }) {
   }, [table, t]);
 
   const handleDelete = useCallback(async (id) => {
-    const { error } = await supabase.from(table).delete().eq("id", id);
+    let error;
+    if (catalogRoute) {
+      try {
+        await apiRequest(catalogRoute + "/" + id, {method: "DELETE", requireAuth: true});
+        queryClient.invalidateQueries({queryKey: ["spring"]});
+      } catch (failure) { error = failure; }
+    } else {
+      ({error} = await supabase.from(table).delete().eq("id", id));
+    }
     if (!error) {
       setDeleting(null);
       setToast({ message: t("admin.contentManager.deleted") + " ✅", type: "success" });
@@ -498,7 +549,7 @@ export default function AdminContentManager({ table }) {
     } else {
       console.error("AdminContentManager — Erreur suppression :", error);
     }
-  }, [table, t, load]);
+  }, [table, t, load, catalogRoute, queryClient]);
 
   // =====================================================
   // Filtrage, tri, pagination — memoïsés

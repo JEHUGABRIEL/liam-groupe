@@ -88,8 +88,16 @@ Pour les remplacer par les vraies photos de LIAM Groupe :
   venir / Passés) avec bouton « S'inscrire » uniquement sur les
   événements à venir.
 
-## Souscription GFitness
 
-Démarrer LIAM Groupe API sur le port 8080 ou renseigner `API_URL` dans le fichier local `.env` du site. Next.js transmet les deux routes GFitness à Spring Boot. Configurer les variables publiques Supabase du même projet que le backend et autoriser l’URL de retour de la page GFitness dans Supabase Auth pour la confirmation par e-mail.
+## Recette manuelle des parcours Spring Boot
 
-Les cartes affichent les formules actives publiées par l’API. Après connexion, l’utilisateur confirme la formule sélectionnée. Le règlement se fait à la salle.
+Utiliser un backend de recette avec une base Neon dev ou staging et un projet Supabase de test. Renseigner `NEXT_PUBLIC_API_URL` avant le build du site. Renseigner dans `LIAM_CORS_ALLOWED_ORIGINS` les origines exactes du site, au format d’une liste séparée par des virgules. Pour les tests locaux, l’API écoute normalement sur le port 8080, et Next.js sur le port 3000 ou 3001.
+
+- **Boutique** — Ouvrir le catalogue, placer un produit dans le panier, renseigner le nom et le téléphone puis commander. Vérifier que WhatsApp s’ouvre avec le numéro de commande et que le suivi affiche son statut.
+- **O’GAB** — Ajouter un plat au panier, passer une précommande avec un numéro de table puis refaire le test sans table. Vérifier la référence OGAB, le lien WhatsApp et le suivi. Tester aussi un panier mixte. Chaque enseigne conserve sa propre commande.
+- **GFitness** — Choisir une formule en mode invité. Vérifier le passage par `/login`, la reprise de la formule sélectionnée, la confirmation et l’affichage de l’abonnement actif. Une seconde inscription pour un compte déjà abonné doit afficher le message de conflit.
+- **Miss Centrafrique** — Ouvrir une édition de test depuis l’API admin. Depuis la page du concours, envoyer une candidature invitée avec une photo de test. Vérifier le dépôt dans `pageant-photos`, la référence de candidature et le rejet d’un doublon. Après approbation dans l’API admin, vérifier que la liste publique affiche uniquement le nom, la ville, la photo et la motivation.
+- **Administration catalogue** — Connecter un compte de test portant le rôle `ADMIN`, éditer un produit et un plat dans les écrans existants, puis vérifier la mise à jour des catalogues publics.
+- **Session et erreurs** — Vérifier qu’un jeton expiré déclenche un rafraîchissement et un seul nouvel appel. Un échec sur une route protégée ramène vers `/login`. Vérifier les messages 400, 409 et 422.
+
+Lancer `npm test` avec Node.js 22.18 ou supérieur pour les tests du client HTTP. Les écrans éditoriaux et les formulaires de contact restent sur leur source actuelle pendant cette étape.

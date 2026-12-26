@@ -39,7 +39,7 @@ export function middleware(request) {
 
   // Construire la réponse (next ou redirect) selon le chemin
   let response;
-  if (getLocaleFromPathname(pathname) || pathname.startsWith("/admin") || pathname.startsWith("/api")) {
+  if (getLocaleFromPathname(pathname) || pathname.startsWith("/admin") || pathname.startsWith("/api") || pathname === "/login") {
     response = NextResponse.next();
   } else {
     const newUrl = new URL(`/${locale}${pathname === "/" ? "" : pathname}`, request.url);

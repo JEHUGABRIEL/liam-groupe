@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLangPath } from "../lib/langPath";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase.js";
 import EventCard from "../components/EventCard";
@@ -11,11 +13,22 @@ import useScrollReveal from "../hooks/useScrollReveal";
 
 export default function Events() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const p = useLangPath();
   const { data: events = [], isLoading } = useEvents();
   const [active, setActive] = useState("tous");
   const [registerEvent, setRegisterEvent] = useState(null);
   const filtered = active === "tous" ? events : events.filter((e) => e.status === active);
   const sectionRef = useScrollReveal();
+
+  function openRegistration(event) {
+    const category = event.category?.toLowerCase();
+    if (category === "miss centrafrique" || event.slug?.includes("miss-centrafrique")) {
+      router.push(p("/domaines/miss-centrafrique#candidature"));
+    } else {
+      setRegisterEvent(event);
+    }
+  }
 
   const filters = [
     { key: "tous", label: t('events.all') },
@@ -84,7 +97,7 @@ export default function Events() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 stagger-children">
               {filtered.length > 0 ? filtered.map((e) => (
                 <div key={e.slug} className="reveal">
-                  <EventCard event={e} onRegister={setRegisterEvent} />
+                  <EventCard event={e} onRegister={openRegistration} />
                 </div>
               )) : (
                 <div className="col-span-full text-center py-16 text-gray-400">

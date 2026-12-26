@@ -12,19 +12,25 @@ import GalleryLightbox from "../../components/GalleryLightbox";
 import HeroSlider from "../../components/HeroSlider";
 import { formatFitnessPrice } from "../../lib/fitnessPrice.js";
 import FitnessSubscriptionDialog from "./FitnessSubscriptionDialog.jsx";
-import { products as staticProducts } from "../../data/siteData.js";
+import { apiRequest } from "../../lib/api/client.ts";
+import { supabase } from "../../lib/supabase.js";
+import { useProducts } from "../../hooks/useCatalog";
 import { useLangPath } from "../../lib/langPath";
 import useScrollReveal from "../../hooks/useScrollReveal";
 export default function FitnessDomain({ domain, events }) {
   const { t } = useTranslation();
   const p = useLangPath();
-  const gfitnessProducts = staticProducts;
+  const { data: gfitnessProducts = [] } = useProducts();
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [programIdx, setProgramIdx] = useState(0);
   const [programPaused, setProgramPaused] = useState(false);
   const [plans, setPlans] = useState(null);
   const [plansFailed, setPlansFailed] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
+  const [sessionId, setSessionId] = useState(null);
+  const [myPlan, setMyPlan] = useState(null);
+  const [myPlanError, setMyPlanError] = useState("");
+  const [subscriptionVersion, setSubscriptionVersion] = useState(0);
   const programsRef = useScrollReveal();
   const pricingRef = useScrollReveal();
   const galleryRef = useScrollReveal();
@@ -38,9 +44,7 @@ export default function FitnessDomain({ domain, events }) {
     const controller = new AbortController();
     async function loadPlans() {
       try {
-        const response = await fetch("/api/fitness/plans", { signal: controller.signal });
-        if (!response.ok) throw new Error("Formules indisponibles");
-        const result = await response.json();
+        const result = await apiRequest("/api/fitness/plans", { signal: controller.signal });
         if (!Array.isArray(result)) throw new Error("Réponse inattendue");
         setPlans(result);
       } catch {
@@ -67,6 +71,45 @@ export default function FitnessDomain({ domain, events }) {
     }, 4500);
     return () => clearInterval(id);
   }, [domain.gallery, galleryPaused]);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setSessionId(session?.user.id ?? null));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    setMyPlan(null);
+    setMyPlanError("");
+    if (!sessionId) return;
+    const controller = new AbortController();
+    apiRequest("/api/fitness/subscriptions/my", {requireAuth: true, signal: controller.signal})
+      .then((subscription) => { if (!controller.signal.aborted) setMyPlan(subscription); })
+      .catch((error) => {
+        if (!controller.signal.aborted && error.code !== "NO_ACTIVE_SUBSCRIPTION") setMyPlanError(error.message);
+      });
+    return () => controller.abort();
+  }, [sessionId, subscriptionVersion]);
+
+  useEffect(() => {
+    if (!sessionId || !plans) return;
+    const url = new URL(window.location.href);
+    const planId = url.searchParams.get("plan");
+    if (!planId) return;
+    url.searchParams.delete("plan");
+    window.history.replaceState(window.history.state, "", url);
+    setSelectedPlan(plans.find((plan) => String(plan.id) === planId) ?? null);
+  }, [sessionId, plans]);
+
+  async function openSubscription(plan) {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) {
+      const back = new URL(window.location.href);
+      back.searchParams.set("plan", plan.id);
+      window.location.assign("/login?next=" + encodeURIComponent(back.pathname + back.search));
+      return;
+    }
+    setSelectedPlan(plan);
+  }
 
   const currentProgram = domain.programs?.[programIdx];
 
@@ -306,6 +349,8 @@ export default function FitnessDomain({ domain, events }) {
             <h2 className="font-body font-bold uppercase text-4xl text-ink mt-3 tracking-tight">Rejoins la salle</h2>
             <p className="text-gray-500 text-sm mt-3">Choisis ta formule d&apos;abonnement GFitness.</p>
           </div>
+          {myPlan && <p role="status" className="mb-6 text-center">Abonnement actif : {myPlan.planName} · jusqu’au {myPlan.endDate}</p>}
+          {myPlanError && <p role="alert" className="mb-6 text-center text-red-700">{myPlanError}</p>}
           {plansFailed && <p role="alert" className="text-center text-gray-600">Les formules sont indisponibles pour le moment. Réessaie plus tard.</p>}
           {!plansFailed && plans === null && <p role="status" className="text-center text-gray-600">Chargement des formules…</p>}
           {plans?.length === 0 && <p className="text-center text-gray-600">Aucune formule disponible actuellement.</p>}
@@ -318,7 +363,7 @@ export default function FitnessDomain({ domain, events }) {
                 <p className="mt-4 mb-6 text-sm text-gray-600 flex-1">{plan.description}</p>
                 <button
                   type="button"
-                  onClick={() => setSelectedPlan(plan)}
+                  onClick={() => openSubscription(plan)}
                   className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-sm uppercase tracking-wide bg-brand-500 text-white hover:bg-brand-600 transition-colors"
                 >
                   <UserPlus className="w-4 h-4" />
@@ -330,7 +375,7 @@ export default function FitnessDomain({ domain, events }) {
         </div>
       </section>
 
-      {selectedPlan && <FitnessSubscriptionDialog plan={selectedPlan} onClose={() => setSelectedPlan(null)} />}
+      {selectedPlan && <FitnessSubscriptionDialog plan={selectedPlan} onClose={() => setSelectedPlan(null)} onSubscribed={() => setSubscriptionVersion((value) => value + 1)} />}
 
       <section className="py-16 px-8 bg-white" ref={weekRef}>
         <div className="max-w-6xl mx-auto">

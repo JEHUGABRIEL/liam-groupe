@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase.js";
+import { useProducts, useRestaurantMenu } from "../../hooks/useCatalog";
 import useRealtimeCounts from "../../hooks/useRealtimeCounts.js";
 import { useDomains, useEvents, useNews, useTeam, usePartners, useTestimonials } from "../../hooks/useSiteData";
 
@@ -25,21 +26,13 @@ export default function AdminDashboard({ onNavigate }) {
     channelName: "admin-dashboard-counts",
   });
   const [contentConnected, setContentConnected] = useState(false);
-  const [productCount, setProductCount] = useState(0);
-  const [menuItemsCount, setMenuItemsCount] = useState(0);
+  const { data: products = [] } = useProducts();
+  const { data: menu = [] } = useRestaurantMenu();
+  const productCount = products.length;
+  const menuItemsCount = menu.reduce((count, section) => count + section.items.length, 0);
 
   useEffect(() => {
     
-    supabase.from("products").select("*", { count: "exact", head: true }).then(({ count }) => {
-      if (count !== null) setProductCount(count);
-    }).catch((err) => {
-      console.warn("[AdminDashboard] Impossible de charger les produits :", err.message);
-    });
-    supabase.from("menu_items").select("*", { count: "exact", head: true }).then(({ count }) => {
-      if (count !== null) setMenuItemsCount(count);
-    }).catch((err) => {
-      console.warn("[AdminDashboard] Impossible de charger les éléments de menu :", err.message);
-    });
     const channel = supabase
       .channel("admin-dashboard-content")
       .on(
@@ -71,26 +64,6 @@ export default function AdminDashboard({ onNavigate }) {
         "postgres_changes",
         { event: "*", schema: "public", table: "testimonials" },
         () => queryClient.invalidateQueries({ queryKey: ["testimonials"] })
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "products" },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ["products"] });
-          supabase.from("products").select("*", { count: "exact", head: true }).then(({ count }) => {
-            if (count !== null) setProductCount(count);
-          });
-        }
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "menu_items" },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ["menu_items"] });
-          supabase.from("menu_items").select("*", { count: "exact", head: true }).then(({ count }) => {
-            if (count !== null) setMenuItemsCount(count);
-          });
-        }
       )
       .subscribe((status) => {
         setContentConnected(status === "SUBSCRIBED");

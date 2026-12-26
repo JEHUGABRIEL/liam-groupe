@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Layers, Image as ImageIcon, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import PageantContest from "../../components/PageantContest";
 import SectionHeading from "../../components/SectionHeading";
 import EventCard from "../../components/EventCard";
 import HeroSlider from "../../components/HeroSlider";
@@ -77,6 +78,7 @@ export default function GenericDomain({ domain, events }) {
         heightClass="h-screen"
         defaultBg={{ type: "gradient", value: "from-ink-900 via-ink to-ink-900" }}
       />
+      {domain.slug === "miss-centrafrique" && <PageantContest />}
 
       
       <section className="py-16 px-6 bg-gray-50" ref={programsRef}>

@@ -31,7 +31,8 @@ import { imgHero, imgBlur, imgSrcSet, imgSizes } from "../data/siteData";
 import ContactForm from "../components/ContactForm";
 import ProductCard from "../components/ProductCard";
 import SafeImg from "../components/SafeImg";
-import { domains as staticDomains, products as staticProducts } from "../data/siteData";
+import { domains as staticDomains } from "../data/siteData";
+import { useProducts } from "../hooks/useCatalog";
 import { useDomains, useEvents, useNews, useSiteInfo, useHomeHeroImages } from "../hooks/useSiteData";
 import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from "../components/SocialIcons";
 import useScrollReveal from "../hooks/useScrollReveal";
@@ -40,6 +41,7 @@ import useUnsavedChanges from "../hooks/useUnsavedChanges";
 const ogabCardImage = staticDomains.find((domain) => domain.slug === "ogab")?.cardImage;
 
 export default function Home() {
+  const { data: staticProducts = [] } = useProducts();
   const { t } = useTranslation();
   const p = useLangPath();
   const { data: domains = [] } = useDomains();

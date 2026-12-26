@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import SectionHeading from "../components/SectionHeading";
 import ProductCard from "../components/ProductCard";
 import HeroSlider from "../components/HeroSlider";
-import { products as staticProducts } from "../data/siteData";
+import { useProducts } from "../hooks/useCatalog";
 import { imgHero, imgBlur, imgSrcSet, imgSizes } from "../data/siteData";
 import { useLangPath } from "../lib/langPath";
 import useScrollReveal from "../hooks/useScrollReveal";
@@ -13,6 +13,7 @@ import useScrollReveal from "../hooks/useScrollReveal";
 export default function BoutiqueIndex() {
   const { t } = useTranslation();
   const p = useLangPath();
+  const { data: staticProducts = [], error } = useProducts();
   const sectionRef = useScrollReveal();
   const [activeCategory, setActiveCategory] = useState(null);
 
@@ -69,6 +70,7 @@ export default function BoutiqueIndex() {
             >
               {t('common.all', 'Tous')}
             </button>
+            {error && <p role="alert">{error.message}</p>}
             {categories.map((cat) => (
               <button
                 key={cat}

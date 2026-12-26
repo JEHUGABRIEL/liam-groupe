@@ -49,6 +49,8 @@ function cartReducer(state, action) {
         ),
       };
     }
+    case "REMOVE_SOURCE":
+      return { ...state, items: state.items.filter((item) => item.source !== action.source) };
     case "CLEAR_CART":
       return { ...state, items: [] };
     case "SET_OPEN":
@@ -69,7 +71,7 @@ export function CartProvider({ children }) {
   const totalPrice = useMemo(
     () =>
       state.items.reduce((sum, i) => {
-        const numeric = parseFloat(i.price.replace(/[^\d]/g, ""));
+        const numeric = i.priceAmount;
         return sum + numeric * i.quantity;
       }, 0),
     [state.items]
@@ -87,6 +89,8 @@ export function CartProvider({ children }) {
     dispatch({ type: "UPDATE_QUANTITY", id, source, quantity });
   }, []);
 
+  const removeSource = useCallback((source) => dispatch({ type: "REMOVE_SOURCE", source }), []);
+
   const clearCart = useCallback(() => {
     dispatch({ type: "CLEAR_CART" });
   }, []);
@@ -100,8 +104,8 @@ export function CartProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ items: state.items, isOpen: state.isOpen, totalItems, totalPrice, addItem, removeItem, updateQuantity, clearCart, openCart, closeCart }),
-    [state.items, state.isOpen, totalItems, totalPrice, addItem, removeItem, updateQuantity, clearCart, openCart, closeCart]
+    () => ({ items: state.items, isOpen: state.isOpen, totalItems, totalPrice, addItem, removeItem, updateQuantity, removeSource, clearCart, openCart, closeCart }),
+    [state.items, state.isOpen, totalItems, totalPrice, addItem, removeItem, updateQuantity, removeSource, clearCart, openCart, closeCart]
   );
 
   return (

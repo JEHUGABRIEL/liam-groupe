@@ -1,12 +1,14 @@
 "use client";
 import { useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ShoppingBag, Minus, Plus, Trash2, MessageSquare } from "lucide-react";
+import { X, ShoppingBag, Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "../lib/cartContext";
 import SafeImg from "./SafeImg";
+import GuestCheckout from "./GuestCheckout";
+import { formatFitnessPrice as formatPrice } from "../lib/fitnessPrice.js";
 
 export default function CartDrawer() {
-  const { items, isOpen, totalItems, totalPrice, closeCart, removeItem, updateQuantity, clearCart } = useCart();
+  const { items, isOpen, totalItems, totalPrice, closeCart, removeItem, updateQuantity, removeSource, clearCart } = useCart();
   const overlayRef = useRef(null);
 
   useEffect(() => {
@@ -24,23 +26,6 @@ export default function CartDrawer() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [isOpen, closeCart]);
-
-  const formatPrice = (priceStr) => {
-    const num = parseFloat(priceStr.replace(/[^\d]/g, ""));
-    return num.toLocaleString("fr-FR") + " FCFA";
-  };
-
-  const sendWhatsApp = () => {
-    const phone = "23676000000";
-    const lines = items.map(
-      (item) => `• ${item.name} × ${item.quantity} — ${item.price}`
-    );
-    const total = "Total : " + formatPrice(totalPrice.toString());
-    const message = encodeURIComponent(
-      `Bonjour LIAM Groupe ! Je souhaite commander :\n\n${lines.join("\n")}\n\n${total}\n\nMerci de me contacter pour la suite.`
-    );
-    window.open(`https://wa.me/${phone}?text=${message}`, "_blank");
-  };
 
   return (
     <AnimatePresence>
@@ -145,7 +130,7 @@ export default function CartDrawer() {
                             </button>
                           </div>
                           <span className="text-xs text-gray-400 ml-auto font-medium">
-                            {formatPrice((parseFloat(item.price.replace(/[^\d]/g, "")) * item.quantity).toString())}
+                            {formatPrice(item.priceAmount * item.quantity)}
                           </span>
                         </div>
                       </div>
@@ -157,7 +142,7 @@ export default function CartDrawer() {
                   <div className="flex items-center justify-between">
                     <span className="text-gray-500 text-sm font-medium">Total</span>
                     <span className="font-heading font-bold text-xl text-ink">
-                      {formatPrice(totalPrice.toString())}
+                      {formatPrice(totalPrice)}
                     </span>
                   </div>
 
@@ -169,21 +154,13 @@ export default function CartDrawer() {
                     >
                       Vider
                     </button>
-                    <button
-                      type="button"
-                      onClick={sendWhatsApp}
-                      className="flex-1 inline-flex items-center justify-center gap-2 bg-brand-500 text-white font-semibold py-3 rounded-xl hover:bg-brand-600 hover:shadow-lg hover:shadow-brand-500/20 transition-all active:scale-[0.98]"
-                    >
-                      <MessageSquare className="w-5 h-5" />
-                      Commander via WhatsApp
-                    </button>
                   </div>
-                  <p className="text-[0.6rem] text-gray-400 text-center">
-                    Votre commande sera envoyée par WhatsApp. Un membre de l'équipe vous recontactera.
-                  </p>
                 </div>
               </>
             )}
+            <div className="px-6 pb-5 overflow-y-auto shrink-0 max-h-[52%]">
+              <GuestCheckout items={items} removeSource={removeSource} />
+            </div>
           </motion.div>
         </>
       )}
