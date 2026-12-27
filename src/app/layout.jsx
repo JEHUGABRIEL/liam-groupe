@@ -5,6 +5,7 @@ import { CartProvider } from "../lib/cartContext";
 import { I18nProvider } from "../lib/i18nProvider";
 import CartDrawer from "../components/CartDrawer";
 import ChatBot from "../components/ChatBot";
+import PageLoading from "../components/PageLoading";
 import "../index.css";
 
 export const metadata = {
@@ -61,7 +62,7 @@ export default async function RootLayout({ children }) {
         <QueryProvider>
           <I18nProvider>
             <CartProvider>
-              <Suspense fallback={null}>
+              <Suspense fallback={<PageLoading />}>
                 {children}
               </Suspense>
               <CartDrawer />

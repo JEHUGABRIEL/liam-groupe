@@ -7,10 +7,10 @@ import { useLangPath } from "../lib/langPath";
 import SafeImg from "./SafeImg";
 import CoverCard from "./CoverCard";
 
-export default function DomainCard({ domain, coverImage }) {
+export default function DomainCard({ domain, variant, coverImage }) {
   const { t } = useTranslation();
   const p = useLangPath();
-  if (coverImage) {
+  if (variant === "cover") {
     return (
       <CoverCard image={coverImage}>
         <p className="mb-1 text-sm font-semibold uppercase tracking-wide">{t("domains.data." + domain.slug + ".category", domain.category)}</p>
