@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useLangPath } from "../../lib/langPath";
 import { supabase } from "../../lib/supabase.js";
 import { isBackendAdmin } from "../../lib/api/admin";
+import { neonAuth, endAdminSession } from "../../lib/neonPocAuth.js";
 import storage from "../../lib/storage.js";
 import { Shield, Lock, Eye, EyeOff, LogIn, Loader2, Mail, ArrowLeft } from "lucide-react";
 
@@ -90,12 +91,11 @@ export default function AdminLogin({ onLogin }) {
 
     
     
-    const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    const credentials = { email: email.trim(), password };
+    const login = neonAuth ? await neonAuth.signIn.email(credentials)
+      : await supabase.auth.signInWithPassword(credentials);
 
-    if (authError || !data?.session) {
+    if (login.error || !login.data) {
       const attempts = recordFailedAttempt();
       const remaining = RATE_LIMIT_MAX - attempts;
 
@@ -113,7 +113,7 @@ export default function AdminLogin({ onLogin }) {
     
     
     if (!(await isBackendAdmin())) {
-      await supabase.auth.signOut();
+      await endAdminSession();
       setError(t("admin.login.notAuthorized") || "Ce compte n'a pas les droits admin.");
       setLoading(false);
       return;

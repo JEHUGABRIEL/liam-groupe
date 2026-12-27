@@ -6,6 +6,7 @@ import { supabase } from "../lib/supabase.js";
 import AdminLogin from "../components/admin/AdminLogin";
 import AdminOperations from "../components/admin/AdminOperations";
 import { isBackendAdmin } from "../lib/api/admin";
+import { endAdminSession, usesNeonPoc } from "../lib/neonPocAuth.js";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminDashboard from "../components/admin/AdminDashboard";
 import AdminContentManager from "../components/admin/AdminContentManager";
@@ -20,7 +21,7 @@ const WARNING_BEFORE = 60 * 1000;
 export default function Admin() {
   const { t } = useTranslation();
   const [authenticated, setAuthenticated] = useState(false);
-  const [section, setSection] = useState("dashboard");
+  const [section, setSection] = useState(usesNeonPoc ? "operations" : "dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showInactivityModal, setShowInactivityModal] = useState(false);
@@ -30,7 +31,7 @@ export default function Admin() {
   const warningRef = useRef(null);
 
   const doLogout = useCallback(() => {
-    supabase.auth.signOut();
+    void endAdminSession();
     setAuthenticated(false);
     setShowLogoutModal(false);
     setShowInactivityModal(false);
@@ -53,6 +54,11 @@ export default function Admin() {
   }, [doLogout]);
 
   useEffect(() => {
+    if (usesNeonPoc) {
+      let active = true;
+      isBackendAdmin().then(allowed => { if (active) setAuthenticated(allowed); });
+      return () => { active = false; };
+    }
     let revision = 0;
     let timer;
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
@@ -142,7 +148,7 @@ export default function Admin() {
   };
 
   const confirmLogout = () => {
-    supabase.auth.signOut();
+    void endAdminSession();
     setAuthenticated(false);
     setShowLogoutModal(false);
   };

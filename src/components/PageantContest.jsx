@@ -35,13 +35,19 @@ export default function PageantContest() {
     try {
       let photoUrl;
       if (photo?.size) {
-        const { path, token } = await apiRequest("/api/pageant/photos/upload-url", jsonRequest("POST", {
+        const { path, token, uploadUrl, photoUrl: publicUrl } = await apiRequest("/api/pageant/photos/upload-url", jsonRequest("POST", {
           contentType: photo.type, size: photo.size,
         }));
-        const bucket = supabase.storage.from("pageant-photos");
-        const upload = await bucket.uploadToSignedUrl(path, token, photo, { contentType: photo.type });
-        if (upload.error) throw new Error("La photo n’a pas pu être envoyée. Vérifiez le fichier puis réessayez.");
-        photoUrl = bucket.getPublicUrl(path).data.publicUrl;
+        if (uploadUrl && publicUrl) {
+          const upload = await fetch(uploadUrl, { method: "PUT", body: photo, headers: { "Content-Type": photo.type } });
+          if (!upload.ok) throw new Error("La photo n’a pas pu être envoyée. Vérifiez le fichier puis réessayez.");
+          photoUrl = publicUrl;
+        } else {
+          const bucket = supabase.storage.from("pageant-photos");
+          const upload = await bucket.uploadToSignedUrl(path, token, photo, { contentType: photo.type });
+          if (upload.error) throw new Error("La photo n’a pas pu être envoyée. Vérifiez le fichier puis réessayez.");
+          photoUrl = bucket.getPublicUrl(path).data.publicUrl;
+        }
       }
       setRegistration(await apiRequest("/api/pageant/register", jsonRequest("POST", { ...fields, photoUrl })));
     } catch (failure) {

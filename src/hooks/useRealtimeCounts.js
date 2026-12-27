@@ -34,7 +34,7 @@ function playNotification() {
 }
 
 
-export default function useRealtimeCounts({ channelName, enableSound = false } = {}) {
+export default function useRealtimeCounts({ channelName, enableSound = false, enabled = true } = {}) {
   const [pendingCount, setPendingCount] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
   const [connected, setConnected] = useState(false);
@@ -44,6 +44,7 @@ export default function useRealtimeCounts({ channelName, enableSound = false } =
   const prevUnreadRef = useRef(Infinity);
 
   useEffect(() => {
+    if (!enabled) return;
     const fetchCounts = async () => {
       const { count: pCount } = await supabase
         .from("registrations")

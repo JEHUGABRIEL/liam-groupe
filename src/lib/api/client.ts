@@ -85,7 +85,12 @@ export function createApiClient({ baseUrl, getAuth, send = fetch, onUnauthorized
 
 export const apiRequest = createApiClient({
   baseUrl: process.env.NEXT_PUBLIC_API_URL,
-  getAuth: async () => (await import("../supabase.js")).supabase.auth,
+  getAuth: async () => {
+    if (process.env.NEXT_PUBLIC_LIAM_NEON_POC === "1") {
+      return (await import("../neonPocAuth.js")).neonApiAuth;
+    }
+    return (await import("../supabase.js")).supabase.auth;
+  },
 });
 
 export function jsonRequest(method: string, body: unknown) {

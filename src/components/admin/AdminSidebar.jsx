@@ -1,6 +1,7 @@
 "use client";
 import { useTranslation } from "react-i18next";
 import useRealtimeCounts from "../../hooks/useRealtimeCounts.js";
+import { usesNeonPoc } from "../../lib/neonPocAuth.js";
 import {
   LayoutDashboard,
   LayoutGrid,
@@ -25,6 +26,7 @@ export default function AdminSidebar({ activeSection, activeSettingsSection, onN
   const { pendingCount, unreadCount, connected } = useRealtimeCounts({
     channelName: "admin-sidebar-counts",
     enableSound: true,
+    enabled: !usesNeonPoc,
   });
 
   const menu = [
@@ -41,7 +43,7 @@ export default function AdminSidebar({ activeSection, activeSettingsSection, onN
     { label: t("admin.sidebar.partners"), section: "partners", icon: Handshake },
     { label: t("admin.sidebar.testimonials"), section: "testimonials", icon: MessageSquareQuote },
     { label: t("admin.sidebar.settings"), section: "settings", icon: Settings },
-  ];
+  ].filter(item => !usesNeonPoc || item.section === "operations");
 
   const settingsSubItems = [
     { label: t("admin.settings.siteInfo"), sub: "siteInfo", icon: Info },

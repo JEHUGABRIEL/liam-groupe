@@ -58,6 +58,11 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body className="font-body">
+        {process.env.NEXT_PUBLIC_LIAM_NEON_POC === "1" && (
+          <p className="pointer-events-none fixed bottom-2 left-2 z-50 max-w-[75vw] rounded-lg bg-slate-900 px-3 py-2 text-xs text-white">
+            Recette LIAM · Utilisez des données fictives. Les commandes sont des essais.
+          </p>
+        )}
         <QueryProvider>
           <I18nProvider>
             <CartProvider>
@@ -65,7 +70,7 @@ export default async function RootLayout({ children }) {
                 {children}
               </Suspense>
               <CartDrawer />
-              <ChatBot />
+              {process.env.NEXT_PUBLIC_LIAM_NEON_POC !== "1" && <ChatBot />}
             </CartProvider>
           </I18nProvider>
         </QueryProvider>
