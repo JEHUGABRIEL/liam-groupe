@@ -488,6 +488,15 @@ export const events = [
   },
 ];
 
+export const founder = {
+  name: "Gabriella GUEGBELET",
+  role: "Fondatrice & présidente",
+  image: "/images/mot_presidente/gabriella-guegbelet.jpg",
+  description:
+    "Visionnaire et engagée, elle a fondé LIAM Groupe en 2015 pour offrir aux femmes et aux jeunes centrafricains les outils de leur propre développement.",
+  social: {},
+};
+
 export const news = [
   {
     slug: "prix-innovation-sociale-2026",
@@ -568,13 +577,13 @@ export const news = [
     slug: "entretien-marie-claire-ngbokoli",
     tag: "PORTRAIT",
     date: "5 Janvier 2026",
-    title: "Entretien avec Marie-Claire Ngbokoli : « L'avenir passe par la jeunesse »",
+    title: "Entretien avec Gabriella GUEGBELET : « L'avenir passe par la jeunesse »",
     excerpt:
       "La fondatrice de LIAM Groupe se confie sur les défis de l'ONG, ses réussites et ses projets pour les années à venir.",
     image: img("news-portrait", 800, 600),
     author: "Équipe Communication LIAM Groupe",
     content: [
-      "Onze ans après la création de LIAM Groupe, sa fondatrice Marie-Claire Ngbokoli revient sur le chemin parcouru : « Nous sommes partis d'un petit groupe de femmes déterminées à Bangui, et aujourd'hui nos programmes touchent des milliers de bénéficiaires à travers le pays. »",
+      "Onze ans après la création de LIAM Groupe, sa fondatrice Gabriella GUEGBELET revient sur le chemin parcouru : « Nous sommes partis d'un petit groupe de femmes déterminées à Bangui, et aujourd'hui nos programmes touchent des milliers de bénéficiaires à travers le pays. »",
       "Interrogée sur les défis, elle évoque le manque de financement structurel des ONG centrafricaines et la nécessité de diversifier les partenariats, notamment avec le secteur privé local. « Chaque partenaire qui nous rejoint, c'est un projet de plus qui voit le jour pour une femme ou un jeune de ce pays. »",
       "Pour les années à venir, elle annonce une ambition claire : étendre les programmes de LIAM Groupe à l'ensemble des préfectures de la République Centrafricaine, en s'appuyant sur les relais locaux formés depuis 2015.",
     ],
@@ -597,19 +606,7 @@ export const news = [
 ];
 
 export const team = [
-  {
-    name: "Marie-Claire Ngbokoli",
-    role: "Fondatrice & Présidente",
-    image: img("team-marie-claire", 600, 700),
-    description:
-      "Visionnaire et engagée, elle a fondé LIAM Groupe en 2015 pour offrir aux femmes et aux jeunes centrafricains les outils de leur propre développement.",
-    social: {
-      linkedin: "https://linkedin.com/in/marie-claire-ngbokoli",
-      facebook: "https://facebook.com/marieclaire.ngbokoli",
-      instagram: "https://instagram.com/marieclaire.ngbokoli",
-      x: "https://x.com/marieclaire_ngb",
-    },
-  },
+  founder,
   {
     name: "Jean-Pierre Mbaïkoua",
     role: "Directeur Exécutif",
