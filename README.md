@@ -4,6 +4,10 @@ Site web fidèle à la maquette fournie (organisation LIAM Groupe — Bangui,
 République Centrafricaine), développé en **React + Vite + React Router +
 Tailwind CSS**.
 
+## Tests end-to-end
+
+Les parcours Playwright et leur environnement dédié sont documentés dans le [guide E2E](e2e/README.md).
+
 ## Démarrer le projet
 
 ```bash

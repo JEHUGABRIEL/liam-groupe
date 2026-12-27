@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "node --experimental-specifier-resolution=node scripts/seed.js",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "node e2e/run.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.108.2",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -35,6 +37,7 @@
     "dotenv": "^17.4.2",
     "eslint": "^10.3.0",
     "globals": "^17.6.0",
+    "pg": "^8.23.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.9.3"
