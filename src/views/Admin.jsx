@@ -4,6 +4,8 @@ import { Menu, LogOut, X, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase.js";
 import AdminLogin from "../components/admin/AdminLogin";
+import AdminOperations from "../components/admin/AdminOperations";
+import { isBackendAdmin } from "../lib/api/admin";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminDashboard from "../components/admin/AdminDashboard";
 import AdminContentManager from "../components/admin/AdminContentManager";
@@ -51,24 +53,30 @@ export default function Admin() {
   }, [doLogout]);
 
   useEffect(() => {
-    
-    
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        startTransition(() => {
-          setAuthenticated(true);
-        });
+    let revision = 0;
+    let timer;
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "TOKEN_REFRESHED") return;
+
+      const current = ++revision;
+      clearTimeout(timer);
+      if (!session) {
+        setAuthenticated(false);
+        return;
       }
+
+      // Run the API lookup after Supabase releases its auth callback lock.
+      timer = setTimeout(async () => {
+        const allowed = await isBackendAdmin();
+        if (current === revision) setAuthenticated(allowed);
+      }, 0);
     });
 
-    
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      startTransition(() => {
-        setAuthenticated(!!session);
-      });
-    });
-
-    return () => listener?.subscription?.unsubscribe();
+    return () => {
+      revision++;
+      clearTimeout(timer);
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   
@@ -188,6 +196,7 @@ export default function Admin() {
           {["domains", "events", "news", "team", "partners", "testimonials", "menu_items", "products"].includes(section) && (
             <AdminContentManager table={section} />
           )}
+          {section === "operations" && <AdminOperations />}
           {section === "registrations" && <AdminRegistrations />}
           {section === "messages" && <AdminMessages />}
           {section === "settings" && <AdminSiteSettings section={settingsSection} />}

@@ -4,6 +4,10 @@ Site web fidèle à la maquette fournie (organisation LIAM Groupe — Bangui,
 République Centrafricaine), développé en **React + Vite + React Router +
 Tailwind CSS**.
 
+## Tests end-to-end
+
+Les parcours Playwright et leur environnement dédié sont documentés dans le [guide E2E](e2e/README.md).
+
 ## Démarrer le projet
 
 ```bash
@@ -88,6 +92,10 @@ Pour les remplacer par les vraies photos de LIAM Groupe :
   venir / Passés) avec bouton « S'inscrire » uniquement sur les
   événements à venir.
 
+
+## Back-office métier
+
+Se connecter sur `/admin` avec un compte Supabase disposant du rôle `ADMIN` dans Spring Boot. La rubrique **Exploitation** regroupe les commandes boutique et OGAB, les formules et abonnements GFitness, ainsi que les éditions et candidatures Miss Centrafrique. La connexion et les opérations utilisent les URL et clés du même environnement.
 
 ## Recette manuelle des parcours Spring Boot
 
