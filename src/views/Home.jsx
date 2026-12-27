@@ -38,7 +38,7 @@ import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from "../components/S
 import useScrollReveal from "../hooks/useScrollReveal";
 import useUnsavedChanges from "../hooks/useUnsavedChanges";
 
-const ogabCardImage = staticDomains.find((domain) => domain.slug === "ogab")?.cardImage;
+const domainCoverImages = new Map(staticDomains.map(({ slug, cardImage }) => [slug, cardImage]));
 
 export default function Home() {
   const { data: staticProducts = [] } = useProducts();
@@ -228,7 +228,8 @@ export default function Home() {
               <div key={d.slug} className="reveal">
                 <DomainCard
                   domain={d}
-                  coverImage={d.slug === "ogab" ? d.cardImage ?? d.card_image ?? ogabCardImage : undefined}
+                  variant="cover"
+                  coverImage={d.cardImage || d.card_image || domainCoverImages.get(d.slug)}
                 />
               </div>
             ))}

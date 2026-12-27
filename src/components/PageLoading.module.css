@@ -1,0 +1,60 @@
+.screen {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  padding: 5rem 1rem 3rem;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgb(50 83 110 / 40%), transparent 62%),
+    #0b1a2b;
+  color: #fff;
+  text-align: center;
+}
+
+.content {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+}
+
+.wordmark {
+  font-size: clamp(1.65rem, 7vw, 3.8rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+.track {
+  width: clamp(7rem, 30vw, 12rem);
+  height: 0.2rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+}
+
+.track span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: #f16b63;
+  animation: glide 1.2s ease-in-out infinite alternate;
+}
+
+.content p {
+  margin: 0;
+  color: rgb(255 255 255 / 80%);
+  font-size: 0.9rem;
+}
+
+@keyframes glide {
+  from { transform: translateX(0); }
+  to { transform: translateX(122%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track span {
+    width: 100%;
+    animation: none;
+  }
+}
