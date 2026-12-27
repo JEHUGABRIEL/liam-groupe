@@ -5,7 +5,10 @@ const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : null;
 
 const nextConfig = {
-  ...(process.env.LIAM_E2E === "1" ? { distDir: ".next-e2e" } : {}),
+  ...(process.env.LIAM_E2E === "1" ? {
+    distDir: ".next-e2e",
+    typescript: { tsconfigPath: "tsconfig.e2e.json" },
+  } : {}),
   async rewrites() {
     return [
       {
