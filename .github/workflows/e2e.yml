@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: JEHUGABRIEL/liam-api
-          ref: ${{ vars.E2E_BACKEND_REF || 'a23a676c295c1dceb64420e9ee897a4c619e64c8' }}
+          ref: ${{ vars.E2E_BACKEND_REF || '458fb0d2007f4c60cf3c31699e23f38f3d884724' }}
           token: ${{ secrets.E2E_BACKEND_TOKEN || github.token }}
           path: backend
           persist-credentials: false
