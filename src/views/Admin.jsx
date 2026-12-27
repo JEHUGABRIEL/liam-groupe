@@ -55,7 +55,9 @@ export default function Admin() {
   useEffect(() => {
     let revision = 0;
     let timer;
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "TOKEN_REFRESHED") return;
+
       const current = ++revision;
       clearTimeout(timer);
       if (!session) {
