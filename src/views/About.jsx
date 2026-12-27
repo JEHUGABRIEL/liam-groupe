@@ -8,12 +8,10 @@ import HeroSlider from "../components/HeroSlider";
 import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon, WhatsAppIcon } from "../components/SocialIcons";
 import ContactForm from "../components/ContactForm";
 import { useSiteInfo } from "../hooks/useSiteData";
-import { img, imgHero, imgBlur, imgSrcSet, imgSizes, team as staticTeam } from "../data/siteData";
+import { img, imgHero, imgBlur, imgSrcSet, imgSizes, founder } from "../data/siteData";
 import useScrollReveal from "../hooks/useScrollReveal";
 import useUnsavedChanges from "../hooks/useUnsavedChanges";
 
-
-const PRESIDENT_IMAGE = "/images/mot_presidente/presidente.png";
 
 export default function About() {
   const { t } = useTranslation();
@@ -25,7 +23,6 @@ export default function About() {
   const mapRef = useScrollReveal();
   const [contactDirty, setContactDirty] = useState(false);
 
-  const founder = staticTeam.find((m) => m.name.includes("Marie-Claire")) || null;
   const { blocker } = useUnsavedChanges(contactDirty);
   const [missionImageIdx, setMissionImageIdx] = useState(0);
   const [missionPaused, setMissionPaused] = useState(false);
@@ -169,7 +166,7 @@ export default function About() {
               </span>
               <h2 className="font-heading font-bold text-3xl md:text-4xl text-ink mt-4">
                 La vision de{" "}
-                <span className="text-brand-500">Marie-Claire Ngbokoli</span>
+                <span className="text-brand-500">{founder.name}</span>
               </h2>
             </div>
 
@@ -184,11 +181,11 @@ export default function About() {
                   
                   <div className="relative rounded-2xl overflow-hidden shadow-xl h-[440px] md:h-[520px]">
                     <img
-                      src={PRESIDENT_IMAGE}
+                      src={founder.image}
                       alt={founder.name}
-                      width={600}
-                      height={700}
-                      className="w-full h-full object-cover object-center"
+                      width={1066}
+                      height={1600}
+                      className="w-full h-full object-cover object-[center_35%]"
                       loading="lazy"
                       decoding="async"
                     />
@@ -245,11 +242,11 @@ export default function About() {
                       <div className="flex items-center gap-4">
                         <div className="w-14 h-14 rounded-full overflow-hidden ring-2 ring-brand-500/20 shrink-0">
                           <img
-                            src={PRESIDENT_IMAGE}
+                            src={founder.image}
                             alt={founder.name}
                             width={56}
                             height={56}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover object-[center_35%]"
                           />
                         </div>
                         <div>
