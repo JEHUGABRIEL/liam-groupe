@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
 import { setTimeout } from "node:timers/promises";
-import { accounts, backendUrl, supabaseUrl, testDatabase } from "./environment.mjs";
+import { accounts, backendUrl, frontendUrl, neonAuthUrl, neonPoc, neonStorageUrl, supabaseUrl, testDatabase } from "./environment.mjs";
 import { clearFixtures, seedFixtures } from "./database.mjs";
 
 const password = process.env.E2E_ACCOUNT_PASSWORD;
@@ -21,7 +21,7 @@ test.beforeAll(async () => {
   const url = testDatabase(process.env.E2E_DATABASE_URL);
   db = new pg.Client({
     host: url.hostname, user: url.username, password: decodeURIComponent(url.password),
-    database: "liam_e2e", ssl: true, connectionTimeoutMillis: 15_000,
+    database: url.pathname.slice(1), ssl: true, connectionTimeoutMillis: 15_000,
   });
   await db.connect();
 });
@@ -36,6 +36,20 @@ test.afterAll(async () => {
 });
 
 async function login(role) {
+  if (neonPoc) {
+    const origin = { Origin: frontendUrl };
+    const loginResponse = await fetch(neonAuthUrl + "/sign-in/email", {
+      method: "POST", headers: { ...origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: accounts[role], password }),
+    });
+    expect(loginResponse.status).toBe(200);
+    const { user } = await loginResponse.json();
+    const cookies = loginResponse.headers.getSetCookie().map(cookie => cookie.split(";", 1)[0]).join("; ");
+    const tokenResponse = await fetch(neonAuthUrl + "/token", { headers: { ...origin, Cookie: cookies } });
+    expect(tokenResponse.status).toBe(200);
+    const { token } = await tokenResponse.json();
+    return { user, access_token: token };
+  }
   const auth = createClient(supabaseUrl, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -72,7 +86,9 @@ async function submitCheckout(page, context, { merchant, names, total, phone, ta
   });
   await page.goto(shop ? "/fr/boutique" : "/fr/domaines/ogab");
   for (const [i, name] of names.entries()) {
-    await page.getByRole("article").filter({ has: page.getByRole("heading", { name, exact: true }) }).hover();
+    const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await card.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    await card.hover();
     await page.getByRole("button", { name: "Ajouter au panier : " + name, exact: true }).click();
     await expect(page.getByRole("heading", { name: "Mon panier" })).toBeVisible();
     if (i < names.length - 1) {
@@ -181,12 +197,24 @@ test("4 · GFitness : souscription, conflit, annulation admin et nouvelle souscr
 });
 
 test("5 · Miss Centrafrique : inscription invitée avec photo et doublon", async ({ page, request }) => {
+  if (neonPoc) {
+    const permit = await api(request, "/api/pageant/photos/upload-url", {
+      method: "POST", data: { contentType: "image/png", size: png.length },
+    });
+    expect((await request.put(permit.uploadUrl, {
+      data: Buffer.concat([png, Buffer.alloc(1)]), headers: { "Content-Type": "image/png" },
+    })).status()).toBe(403);
+    expect((await request.put(permit.uploadUrl, {
+      data: png, headers: { "Content-Type": "image/jpeg" },
+    })).status()).toBe(403);
+  }
   const result = await register(page, candidate, true);
   expect(result.status).toBe("SUBMITTED");
   const token = (await login("admin")).access_token;
   const saved = await api(request, "/api/admin/pageant/registrations/" + result.registrationId, { token });
   expect(saved).toMatchObject({ userId: null, status: "SUBMITTED" });
-  expect(saved.photoUrl).toMatch(/^http:\/\/127\.0\.0\.1:55321\/storage\/v1\/object\/public\/pageant-photos\//);
+  if (neonPoc) expect(saved.photoUrl.startsWith(neonStorageUrl + "/pageant-photos/")).toBe(true);
+  else expect(saved.photoUrl).toMatch(/^http:\/\/127\.0\.0\.1:55321\/storage\/v1\/object\/public\/pageant-photos\//);
   const photo = await request.get(saved.photoUrl);
   expect(photo.status()).toBe(200);
   expect(await photo.body()).toEqual(png);
@@ -217,15 +245,17 @@ test("7 · Miss Centrafrique : revue admin et publication sans données privées
   }
   const list = await api(request, "/api/pageant/editions/current/contestants");
   expect(list).toEqual([{ fullName: candidate.fullName, city: candidate.city, photoUrl: null, motivation: candidate.motivation }]);
+  const publicListing = waitForApi(page, "/api/pageant/editions/current/contestants", "GET");
   await page.goto("/fr/domaines/miss-centrafrique#candidature");
-  await expect(page.getByText(candidate.fullName, { exact: true })).toBeVisible();
+  expect((await publicListing).status()).toBe(200);
+  await expect(page.getByRole("heading", { name: candidate.fullName, exact: true })).toBeVisible();
   await api(request, path, {
     token, method: "PATCH", status: 422, data: { status: "REJECTED", rejectionReason: "Motif de rejet de recette" },
   });
 });
 
-test("8 · Sécurité : 403, 401, isolation des abonnements et expiration ES256", async ({ request }) => {
-  test.setTimeout(150_000);
+test("8 · Sécurité : 403, 401, isolation des abonnements et expiration du JWT", async ({ request }) => {
+  test.setTimeout(neonPoc ? 990_000 : 150_000);
   const user = await login("user");
   const other = await login("secondUser");
   const myPath = "/api/fitness/subscriptions/my";
@@ -239,8 +269,15 @@ test("8 · Sécurité : 403, 401, isolation des abonnements et expiration ES256"
   const session = await login("user");
   const jwt = session.access_token;
   const header = JSON.parse(Buffer.from(jwt.split(".")[0], "base64url").toString("utf8"));
-  expect(header.alg).toBe("ES256");
+  expect(header.alg).toBe(neonPoc ? "EdDSA" : "ES256");
   await api(request, "/api/auth/me", { token: jwt });
+  if (neonPoc) {
+    const expiring = process.env.NEON_POC_EXPIRING_JWT;
+    const expiry = JSON.parse(Buffer.from(expiring.split(".")[1], "base64url").toString("utf8")).exp;
+    await setTimeout(Math.max(0, expiry * 1000 - Date.now() + 1000));
+    await api(request, "/api/auth/me", { token: expiring, status: 401 });
+    return;
+  }
   const expiresIn = session.expires_at * 1000 - Date.now();
   expect(expiresIn).toBeGreaterThan(0);
   expect(expiresIn).toBeLessThan(90_000);

@@ -14,6 +14,7 @@ import { formatFitnessPrice } from "../../lib/fitnessPrice.js";
 import FitnessSubscriptionDialog from "./FitnessSubscriptionDialog.jsx";
 import { apiRequest } from "../../lib/api/client.ts";
 import { supabase } from "../../lib/supabase.js";
+import { customerSession, usesNeonPoc } from "../../lib/neonPocAuth.js";
 import { useProducts } from "../../hooks/useCatalog";
 import { useLangPath } from "../../lib/langPath";
 import useScrollReveal from "../../hooks/useScrollReveal";
@@ -73,6 +74,13 @@ export default function FitnessDomain({ domain, events }) {
   }, [domain.gallery, galleryPaused]);
 
   useEffect(() => {
+    if (usesNeonPoc) {
+      let active = true;
+      customerSession().then(session => {
+        if (active) setSessionId(session?.user.id ?? null);
+      }).catch(() => {});
+      return () => { active = false; };
+    }
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setSessionId(session?.user.id ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -101,8 +109,7 @@ export default function FitnessDomain({ domain, events }) {
   }, [sessionId, plans]);
 
   async function openSubscription(plan) {
-    const { data } = await supabase.auth.getSession();
-    if (!data.session) {
+    if (!(await customerSession())) {
       const back = new URL(window.location.href);
       back.searchParams.set("plan", plan.id);
       window.location.assign("/login?next=" + encodeURIComponent(back.pathname + back.search));

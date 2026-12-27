@@ -4,6 +4,9 @@ const apiOrigin = process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUB
 const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : null;
 
+const storageOrigin = process.env.NEXT_PUBLIC_NEON_STORAGE_URL
+  ? new URL(process.env.NEXT_PUBLIC_NEON_STORAGE_URL).origin : null;
+
 const nextConfig = {
   ...(process.env.LIAM_E2E === "1" ? {
     distDir: ".next-e2e",
@@ -48,9 +51,9 @@ const nextConfig = {
               // Polices : Google Fonts fichiers
               "font-src 'self' https://fonts.gstatic.com",
               // Images : Cloudinary + données utilisateur (avatar, blob)
-              ["img-src 'self' data: blob: https://res.cloudinary.com https://*.supabase.co", supabaseOrigin].filter(Boolean).join(" "),
+              ["img-src 'self' data: blob: https://res.cloudinary.com https://*.supabase.co", supabaseOrigin, storageOrigin].filter(Boolean).join(" "),
               // Connexions API : Supabase (REST + Realtime WebSocket) + Cloudinary upload
-              ["connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com", apiOrigin, supabaseOrigin].filter(Boolean).join(" "),
+              ["connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com", apiOrigin, supabaseOrigin, storageOrigin].filter(Boolean).join(" "),
               // Cadres : interdire le clickjacking
               "frame-ancestors 'none'",
               // Formulaires : uniquement vers nous-mêmes
