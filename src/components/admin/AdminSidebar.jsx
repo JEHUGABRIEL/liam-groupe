@@ -29,6 +29,7 @@ export default function AdminSidebar({ activeSection, activeSettingsSection, onN
 
   const menu = [
     { label: t("admin.sidebar.dashboard"), section: "dashboard", icon: LayoutDashboard },
+    { label: "Exploitation", section: "operations", icon: ClipboardList },
     { label: t("admin.sidebar.messages"), section: "messages", icon: MessageSquareQuote },
     { label: t("admin.sidebar.registrations"), section: "registrations", icon: CalendarDays },
     { label: t("admin.sidebar.domains"), section: "domains", icon: LayoutGrid },

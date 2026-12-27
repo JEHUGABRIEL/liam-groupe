@@ -72,7 +72,9 @@ async function submitCheckout(page, context, { merchant, names, total, phone, ta
   });
   await page.goto(shop ? "/fr/boutique" : "/fr/domaines/ogab");
   for (const [i, name] of names.entries()) {
-    await page.getByRole("article").filter({ has: page.getByRole("heading", { name, exact: true }) }).hover();
+    const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await card.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    await card.hover();
     await page.getByRole("button", { name: "Ajouter au panier : " + name, exact: true }).click();
     await expect(page.getByRole("heading", { name: "Mon panier" })).toBeVisible();
     if (i < names.length - 1) {
@@ -222,6 +224,73 @@ test("7 · Miss Centrafrique : revue admin et publication sans données privées
   await api(request, path, {
     token, method: "PATCH", status: 422, data: { status: "REJECTED", rejectionReason: "Motif de rejet de recette" },
   });
+});
+
+test("9 · Exploitation : les six rubriques du back-office appellent Spring Boot", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const shop = await api(request, "/api/shop/orders/guest", {
+    method: "POST", status: 201, data: {
+      items: [{ productId: 1, quantity: 1 }], guestName: "Client boutique E2E", guestPhone: "+236 72 00 00 00",
+    },
+  });
+  const restaurant = await api(request, "/api/restaurant/orders/guest", {
+    method: "POST", status: 201, data: {
+      items: [{ menuItemId: 1, quantity: 1 }], guestName: "Client OGAB E2E", guestPhone: "+236 72 00 00 01", tableNumber: "T5",
+    },
+  });
+  const user = await login("user");
+  const subscription = await api(request, "/api/fitness/subscriptions", {
+    token: user.access_token, method: "POST", status: 201, data: { planId: 1 },
+  });
+  await api(request, "/api/pageant/register", { method: "POST", status: 201, data: candidate });
+
+  await page.goto("/admin");
+  await page.locator("#admin-email").fill(accounts.admin);
+  await page.locator("#admin-password").fill(password);
+  await page.locator("form").filter({ has: page.locator("#admin-email") }).locator("button[type=submit]").click();
+  await page.getByRole("button", { name: "Exploitation", exact: true }).click({ timeout: 30_000 });
+
+  const record = name => page.getByRole("article").filter({ has: page.getByRole("heading", { name, exact: true }) });
+  const open = name => page.getByRole("button", { name, exact: true }).click();
+  const applyStatus = async (row, status) => {
+    await row.getByLabel("Nouveau statut").selectOption(status);
+    await row.getByRole("button", { name: "Appliquer le statut" }).click();
+  };
+
+  await applyStatus(record(shop.orderNo), "CONFIRMED");
+  await expect(record(shop.orderNo).getByText(/^Confirmée/)).toBeVisible();
+  await open("Commandes OGAB");
+  await expect(record(restaurant.orderNo).getByText(/Table T5/)).toBeVisible();
+  await applyStatus(record(restaurant.orderNo), "CONFIRMED");
+  await expect(record(restaurant.orderNo).getByText(/^Confirmée/)).toBeVisible();
+
+  await open("Formules GFitness");
+  const plan = record("Mensuel E2E");
+  await plan.getByRole("button", { name: "Désactiver", exact: true }).click();
+  await expect(plan.getByRole("button", { name: "Réactiver" })).toBeVisible();
+  await plan.getByRole("button", { name: "Réactiver" }).click();
+  await expect(plan.getByRole("button", { name: "Désactiver", exact: true })).toBeVisible();
+
+  await open("Abonnements GFitness");
+  const active = record("Mensuel E2E · abonnement nº " + subscription.id);
+  await active.getByText("Annuler l’abonnement", { exact: true }).click();
+  await active.getByLabel("Motif (facultatif)").fill("Annulation de recette depuis le back-office");
+  await active.getByRole("button", { name: "Confirmer l’annulation" }).click();
+  await expect(active.getByText(/Annulé$/)).toBeVisible();
+
+  await open("Éditions Miss Centrafrique");
+  const edition = record("Miss Centrafrique E2E · 2030");
+  await edition.getByRole("button", { name: "Fermer les inscriptions" }).click();
+  await expect(edition.getByText("Inscriptions fermées")).toBeVisible();
+  await edition.getByRole("button", { name: "Ouvrir les inscriptions" }).click();
+  await expect(edition.getByText("Inscriptions ouvertes")).toBeVisible();
+
+  await open("Candidatures Miss Centrafrique");
+  const registration = record(candidate.fullName);
+  await applyStatus(registration, "REVIEWING");
+  await expect(registration.getByText(/En cours de revue$/)).toBeVisible();
+  await applyStatus(registration, "APPROVED");
+  await expect(registration.getByText(/Approuvée$/)).toBeVisible();
 });
 
 test("8 · Sécurité : 403, 401, isolation des abonnements et expiration ES256", async ({ request }) => {

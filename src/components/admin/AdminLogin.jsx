@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useLangPath } from "../../lib/langPath";
 import { supabase } from "../../lib/supabase.js";
+import { isBackendAdmin } from "../../lib/api/admin";
 import storage from "../../lib/storage.js";
 import { Shield, Lock, Eye, EyeOff, LogIn, Loader2, Mail, ArrowLeft } from "lucide-react";
 
@@ -111,13 +112,7 @@ export default function AdminLogin({ onLogin }) {
 
     
     
-    const { data: profile } = await supabase
-      .from("admin_profiles")
-      .select("id, name")
-      .eq("id", data.session.user.id)
-      .maybeSingle();
-
-    if (!profile) {
+    if (!(await isBackendAdmin())) {
       await supabase.auth.signOut();
       setError(t("admin.login.notAuthorized") || "Ce compte n'a pas les droits admin.");
       setLoading(false);

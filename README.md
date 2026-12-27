@@ -93,6 +93,10 @@ Pour les remplacer par les vraies photos de LIAM Groupe :
   événements à venir.
 
 
+## Back-office métier
+
+Se connecter sur `/admin` avec un compte Supabase disposant du rôle `ADMIN` dans Spring Boot. La rubrique **Exploitation** regroupe les commandes boutique et OGAB, les formules et abonnements GFitness, ainsi que les éditions et candidatures Miss Centrafrique. La connexion et les opérations utilisent les URL et clés du même environnement.
+
 ## Recette manuelle des parcours Spring Boot
 
 Utiliser un backend de recette avec une base Neon dev ou staging et un projet Supabase de test. Renseigner `NEXT_PUBLIC_API_URL` avant le build du site. Renseigner dans `LIAM_CORS_ALLOWED_ORIGINS` les origines exactes du site, au format d’une liste séparée par des virgules. Pour les tests locaux, l’API écoute normalement sur le port 8080, et Next.js sur le port 3000 ou 3001.
