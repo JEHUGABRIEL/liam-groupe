@@ -1,6 +1,7 @@
 
 
 import { BASE_URL } from "../lib/cloudinary";
+import { founder } from "./siteData";
 
 export const img = (seed, w = 800, h = 600, fit = 'fill', quality = 'auto') =>
   `${BASE_URL}/f_auto,q_${quality},w_${w},h_${h},c_${fit},dpr_auto/v1/liam-groupe/${seed}`
@@ -540,13 +541,13 @@ export const news = [
     slug: "entretien-marie-claire-ngbokoli",
     tag: "PORTRAIT",
     date: "January 5, 2026",
-    title: "Interview with Marie-Claire Ngbokoli: « The future lies with youth »",
+    title: "Interview with Gabriella GUEGBELET: « The future lies with youth »",
     excerpt:
       "The founder of LIAM Groupe shares insights into the NGO's challenges, successes, and plans for the years ahead.",
     image: img("news-portrait", 800, 600),
     author: "LIAM Groupe Communications Team",
     content: [
-      "Eleven years after founding LIAM Groupe, founder Marie-Claire Ngbokoli reflects on the journey: « We started as a small group of determined women in Bangui, and today our programs reach thousands of beneficiaries across the country. »",
+      "Eleven years after founding LIAM Groupe, founder Gabriella GUEGBELET reflects on the journey: « We started as a small group of determined women in Bangui, and today our programs reach thousands of beneficiaries across the country. »",
       "Asked about challenges, she mentions the lack of structural funding for Central African NGOs and the need to diversify partnerships, particularly with the local private sector. « Every partner who joins us means one more project launched for a woman or young person in this country. »",
       "For the years ahead, she announces a clear ambition: to expand LIAM Groupe's programs to all prefectures of the Central African Republic, building on local networks trained since 2015.",
     ],
@@ -570,17 +571,10 @@ export const news = [
 
 export const team = [
   {
-    name: "Marie-Claire Ngbokoli",
+    ...founder,
     role: "Founder & President",
-    image: img("team-marie-claire", 600, 700),
     description:
       "A visionary and committed leader, she founded LIAM Groupe in 2015 to provide Central African women and youth with the tools for their own development.",
-    social: {
-      linkedin: "https://linkedin.com/in/marie-claire-ngbokoli",
-      facebook: "https://facebook.com/marieclaire.ngbokoli",
-      instagram: "https://instagram.com/marieclaire.ngbokoli",
-      x: "https://x.com/marieclaire_ngb",
-    },
   },
   {
     name: "Jean-Pierre Mbaïkoua",
