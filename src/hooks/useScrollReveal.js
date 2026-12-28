@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
 
 export default function useScrollReveal({
   animation = "animate-fade-up",
@@ -6,10 +6,7 @@ export default function useScrollReveal({
   rootMargin = "0px 0px -40px 0px",
   once = true,
 } = {}) {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const el = ref.current;
+  return useCallback(el => {
     if (!el) return;
 
     function revealChildren() {
@@ -36,6 +33,4 @@ export default function useScrollReveal({
       contentObserver.disconnect();
     };
   }, [animation, threshold, rootMargin, once]);
-
-  return ref;
 }

@@ -173,7 +173,7 @@ export default function FitnessDomain({ domain, events }) {
             onMouseEnter={() => setProgramPaused(true)}
             onMouseLeave={() => setProgramPaused(false)}
           >
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               {currentProgram && (
                 <motion.div
                   key={programIdx}
@@ -440,7 +440,7 @@ export default function FitnessDomain({ domain, events }) {
               onMouseEnter={() => setGalleryPaused(true)}
               onMouseLeave={() => setGalleryPaused(false)}
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false}>
                 <motion.div
                   key={galleryImageIdx}
                   initial={{ opacity: 0 }}

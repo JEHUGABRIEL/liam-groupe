@@ -6,9 +6,15 @@ import SectionHeading from "../components/SectionHeading";
 import ProductCard from "../components/ProductCard";
 import HeroSlider from "../components/HeroSlider";
 import { useProducts } from "../hooks/useCatalog";
-import { imgHero, imgBlur, imgSrcSet, imgSizes } from "../data/siteData";
 import { useLangPath } from "../lib/langPath";
 import useScrollReveal from "../hooks/useScrollReveal";
+
+const heroImages = [
+  "/images/Nos_produits/t_shirts/746808012_1658220739643578_7025465706451563490_n.jpg",
+  "/images/Nos_produits/749354955_1658208996311419_3819724823827381595_n.jpg",
+  "/images/Nos_produits/sacs/749652135_1658209169644735_5658764887506984283_n.jpg",
+  "/images/Nos_produits/t_shirts/749354944_1658208942978091_7351098969532136844_n.jpg",
+];
 
 export default function BoutiqueIndex() {
   const { t } = useTranslation();
@@ -29,17 +35,10 @@ export default function BoutiqueIndex() {
       <HeroSlider
         slides={(() => {
           const raw = t('boutique.hero.slides', { returnObjects: true });
-          const heroSeeds = ["boutique-hero", "produit-casquette", "produit-sac", "produit-tshirt"];
-          return Array.isArray(raw) ? raw.map((s, i) => {
-            const seed = heroSeeds[i % heroSeeds.length];
-            return {
-              image: imgHero(seed),
-              imageBlur: imgBlur(seed),
-              imageSrcSet: imgSrcSet(seed, [480, 768, 1024, 1280, 1600], 480, 'fill'),
-              sizes: imgSizes('full'),
-              ...s,
-            };
-          }) : [];
+          return Array.isArray(raw) ? raw.map((slide, index) => ({
+            ...slide,
+            image: heroImages[index % heroImages.length],
+          })) : [];
         })()}
         preloadSeed="boutique-hero"
         defaultBg={{ type: "gradient", value: "from-brand-800/60 via-ink/80 to-ink" }}

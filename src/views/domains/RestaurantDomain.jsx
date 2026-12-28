@@ -234,7 +234,7 @@ export default function RestaurantDomain({ domain, events }) {
             onMouseEnter={() => setStoryPaused(true)}
             onMouseLeave={() => setStoryPaused(false)}
           >
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               <motion.div
                 key={storyImageIdx}
                 initial={{ opacity: 0, x: 40 }}
@@ -487,7 +487,7 @@ export default function RestaurantDomain({ domain, events }) {
               onMouseEnter={() => setGalleryPaused(true)}
               onMouseLeave={() => setGalleryPaused(false)}
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false}>
                 <motion.div
                   key={galleryImageIdx}
                   initial={{ opacity: 0 }}
