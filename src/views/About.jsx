@@ -132,7 +132,7 @@ export default function About() {
               onMouseEnter={() => setMissionPaused(true)}
               onMouseLeave={() => setMissionPaused(false)}
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false}>
                 <motion.div
                   key={missionImageIdx}
                   initial={{ opacity: 0, x: 40 }}
