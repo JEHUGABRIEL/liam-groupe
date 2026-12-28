@@ -92,7 +92,7 @@ export default function GenericDomain({ domain, events }) {
             onMouseEnter={() => setProgramPaused(true)}
             onMouseLeave={() => setProgramPaused(false)}
           >
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               {currentProgram && (
                 <motion.div
                   key={programIdx}
