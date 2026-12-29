@@ -5,24 +5,30 @@ import { ArrowRight, ImageOff } from "lucide-react";
 import { DomainIcon } from "./DomainIcon";
 import { useLangPath } from "../lib/langPath";
 import SafeImg from "./SafeImg";
-import CoverCard from "./CoverCard";
+import styles from "./DomainCard.module.css";
 
-export default function DomainCard({ domain, coverImage }) {
+export default function DomainCard({ domain, variant, coverImage }) {
   const { t } = useTranslation();
   const p = useLangPath();
-  if (coverImage) {
+  if (variant === "stacked") {
+    const key = "domains.data." + domain.slug;
     return (
-      <CoverCard image={coverImage}>
-        <p className="mb-1 text-sm font-semibold uppercase tracking-wide">{t("domains.data." + domain.slug + ".category", domain.category)}</p>
-        <h3 className="font-heading text-xl font-bold">{t("domains.data." + domain.slug + ".name", domain.name)}</h3>
-        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/90">{t("domains.data." + domain.slug + ".shortDescription", domain.shortDescription)}</p>
-        <Link
-          to={p("/domaines/" + domain.slug)}
-          className="mt-3 inline-flex min-h-11 items-center gap-2 self-start font-semibold text-white hover:underline"
-        >
-          {t("common.discover")} <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
-      </CoverCard>
+      <article className={styles.stacked} aria-labelledby={"home-service-" + domain.slug}>
+        <div className={styles.media}>
+          <SafeImg src={coverImage} alt="" className="!absolute inset-0 h-full w-full" />
+        </div>
+        <div className={styles.body}>
+          <p className={styles.category}>{t(key + ".category", domain.category)}</p>
+          <h3 id={"home-service-" + domain.slug} className={styles.title}>{t(key + ".name", domain.name)}</h3>
+          <p className={styles.description}>{t(key + ".shortDescription", domain.shortDescription ?? domain.short_description)}</p>
+          <Link
+            to={p("/domaines/" + domain.slug)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-600 px-5 py-2 font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
+          >
+            {t("common.discover")} <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </article>
     );
   }
 
