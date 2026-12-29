@@ -6,7 +6,7 @@ import { supabase } from "../lib/supabase.js";
 import AdminLogin from "../components/admin/AdminLogin";
 import AdminOperations from "../components/admin/AdminOperations";
 import { isBackendAdmin } from "../lib/api/admin";
-import { endAdminSession, usesNeonPoc } from "../lib/neonPocAuth.js";
+import { customerSession, endAdminSession, usesNeonPoc } from "../lib/neonPocAuth.js";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminDashboard from "../components/admin/AdminDashboard";
 import AdminContentManager from "../components/admin/AdminContentManager";
@@ -56,7 +56,10 @@ export default function Admin() {
   useEffect(() => {
     if (usesNeonPoc) {
       let active = true;
-      isBackendAdmin().then(allowed => { if (active) setAuthenticated(allowed); });
+      customerSession()
+        .then(session => session ? isBackendAdmin() : false)
+        .then(allowed => { if (active) setAuthenticated(allowed); })
+        .catch(() => {});
       return () => { active = false; };
     }
     let revision = 0;

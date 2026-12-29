@@ -89,16 +89,35 @@ export default function AdminLogin({ onLogin }) {
 
     setLoading(true);
 
-    
-    
-    const credentials = { email: email.trim(), password };
-    const login = neonAuth ? await neonAuth.signIn.email(credentials)
-      : await supabase.auth.signInWithPassword(credentials);
+    try {
+      const credentials = { email: email.trim(), password };
+      const login = neonAuth ? await neonAuth.signIn.email(credentials)
+        : await supabase.auth.signInWithPassword(credentials);
 
-    if (login.error || !login.data) {
-      const attempts = recordFailedAttempt();
-      const remaining = RATE_LIMIT_MAX - attempts;
+      if (login.error) throw login.error;
+      if (!login.data || (!neonAuth && !login.data.session)) {
+        setError(t("admin.login.unavailable"));
+        return;
+      }
 
+      if (!(await isBackendAdmin())) {
+        setError(t("admin.login.notAuthorized"));
+        await endAdminSession().catch(() => {});
+        return;
+      }
+
+      resetRateLimit();
+      onLogin();
+    } catch (failure) {
+      const invalidCredentials = failure?.status === 401
+        || failure?.code === "invalid_credentials"
+        || failure?.code === "INVALID_EMAIL_OR_PASSWORD";
+      if (!invalidCredentials) {
+        setError(t("admin.login.unavailable"));
+        return;
+      }
+
+      const remaining = RATE_LIMIT_MAX - recordFailedAttempt();
       if (remaining <= 0) {
         setRateLimited({ locked: true, remainingSeconds: 60 });
         setCountdown(60);
@@ -106,21 +125,9 @@ export default function AdminLogin({ onLogin }) {
       } else {
         setError(t("admin.login.attemptsLeft", { count: remaining }));
       }
+    } finally {
       setLoading(false);
-      return;
     }
-
-    
-    
-    if (!(await isBackendAdmin())) {
-      await endAdminSession();
-      setError(t("admin.login.notAuthorized") || "Ce compte n'a pas les droits admin.");
-      setLoading(false);
-      return;
-    }
-
-    resetRateLimit();
-    onLogin();
   };
 
   return (
@@ -187,7 +194,7 @@ export default function AdminLogin({ onLogin }) {
           </div>
 
           {error && (
-            <p className="text-red-500 text-sm flex items-center gap-1.5">
+            <p role="alert" className="text-red-500 text-sm flex items-center gap-1.5">
               <span>⚠</span> {error}
             </p>
           )}

@@ -82,7 +82,6 @@ const nextConfig = {
               "camera=()",
               "microphone=()",
               "geolocation=()",
-              "interest-cohort=()",
             ].join(", "),
           },
         ],

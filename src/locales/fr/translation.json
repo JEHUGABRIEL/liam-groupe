@@ -631,6 +631,7 @@
       "rateLimit": "Trop de tentatives. Réessayez dans {{seconds}} secondes.",
       "attemptsLeft": "Email ou mot de passe incorrect. Il vous reste {{count}} tentative.",
       "attemptsLeft_other": "Email ou mot de passe incorrect. Il vous reste {{count}} tentatives.",
+      "unavailable": "Connexion momentanément indisponible. Réessayez.",
       "notAuthorized": "Ce compte n'a pas les droits administrateur.",
       "connectionError": "Erreur de connexion :",
       "backToSite": "Retour au site"

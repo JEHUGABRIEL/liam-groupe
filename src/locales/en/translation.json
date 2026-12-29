@@ -631,6 +631,7 @@
       "rateLimit": "Too many attempts. Try again in {{seconds}} seconds.",
       "attemptsLeft_one": "Invalid email or password. {{count}} attempt remaining.",
       "attemptsLeft_other": "Invalid email or password. {{count}} attempts remaining.",
+      "unavailable": "Sign-in is temporarily unavailable. Please try again.",
       "notAuthorized": "This account does not have administrator rights.",
       "connectionError": "Connection error:",
       "backToSite": "Back to site"
