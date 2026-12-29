@@ -45,6 +45,8 @@ export default function Home() {
   const { t } = useTranslation();
   const p = useLangPath();
   const { data: domains = [] } = useDomains();
+  const services = domains.filter(domain => domain.slug !== "communication");
+  const servicesReady = services.length > 0;
   const { data: events = [] } = useEvents();
   const { data: news = [] } = useNews();
   const { data: siteInfo = {} } = useSiteInfo();
@@ -81,6 +83,11 @@ export default function Home() {
     }, 6000);
     return () => clearInterval(id);
   }, [featured.length, featuredPaused]);
+
+  useEffect(() => {
+    if (!servicesReady || !window.location.hash.startsWith("#service-")) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, [servicesReady]);
 
   const fd = featured[featuredIdx];
 
@@ -221,8 +228,24 @@ export default function Home() {
             description={t('home.domains.description')}
           />
         </div>
+        {servicesReady && (
+          <nav aria-label={t("home.domains.quickAccess")} className="mx-auto mb-8 max-w-6xl px-4 sm:px-8">
+            <ul className="flex flex-wrap justify-center gap-2">
+              {services.map(domain => (
+                <li key={domain.slug}>
+                  <a
+                    href={"#service-" + domain.slug}
+                    className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-brand-600 hover:text-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  >
+                    {t("domains.data." + domain.slug + ".name", domain.name)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <div className="isolate px-4 sm:px-8 lg:px-12 2xl:px-16">
-          {domains.filter((d) => d.slug !== "communication").map((d) => (
+          {services.map((d) => (
             <DomainCard
               key={d.slug}
               domain={d}

@@ -139,7 +139,16 @@
     "domains": {
       "eyebrow": "Nos actions",
       "title": "Nos domaines d'intervention",
-      "description": "Des programmes concrets pour répondre aux besoins des communautés centrafricaines, avec un focus sur l'autonomisation des femmes et des jeunes."
+      "description": "Des programmes concrets pour répondre aux besoins des communautés centrafricaines, avec un focus sur l'autonomisation des femmes et des jeunes.",
+      "quickAccess": "Accès rapide aux services",
+      "actions": {
+        "g-fitness": "Voir les formules",
+        "ogab": "Voir le menu",
+        "entrepreneuriat": "Voir les accompagnements",
+        "formation": "Voir les formations",
+        "evenementiel": "Voir les prestations",
+        "miss-centrafrique": "Découvrir le concours"
+      }
     },
     "events": {
       "eyebrow": "Prochainement & récemment",

@@ -7,28 +7,35 @@ import { useLangPath } from "../lib/langPath";
 import SafeImg from "./SafeImg";
 import styles from "./DomainCard.module.css";
 
+const serviceSections = { ogab: "#menu", "g-fitness": "#formules" };
+
 export default function DomainCard({ domain, variant, coverImage }) {
   const { t } = useTranslation();
   const p = useLangPath();
   if (variant === "stacked") {
     const key = "domains.data." + domain.slug;
+    const destination = "/domaines/" + domain.slug + (serviceSections[domain.slug] ?? "");
     return (
-      <article className={styles.stacked} aria-labelledby={"home-service-" + domain.slug}>
-        <div className={styles.media}>
-          <SafeImg src={coverImage} alt="" className="!absolute inset-0 h-full w-full" />
-        </div>
-        <div className={styles.body}>
-          <p className={styles.category}>{t(key + ".category", domain.category)}</p>
-          <h3 id={"home-service-" + domain.slug} className={styles.title}>{t(key + ".name", domain.name)}</h3>
-          <p className={styles.description}>{t(key + ".shortDescription", domain.shortDescription ?? domain.short_description)}</p>
-          <Link
-            to={p("/domaines/" + domain.slug)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-600 px-5 py-2 font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
-          >
-            {t("common.discover")} <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </article>
+      <>
+        <span id={"service-" + domain.slug} className={styles.anchor} tabIndex={-1} />
+        <article className={styles.stacked} aria-labelledby={"home-service-" + domain.slug}>
+          <div className={styles.media}>
+            <SafeImg src={coverImage} alt="" className="!absolute inset-0 h-full w-full" />
+          </div>
+          <div className={styles.body}>
+            <p className={styles.category}>{t(key + ".category", domain.category)}</p>
+            <h3 id={"home-service-" + domain.slug} className={styles.title}>{t(key + ".name", domain.name)}</h3>
+            <p className={styles.description}>{t(key + ".shortDescription", domain.shortDescription ?? domain.short_description)}</p>
+            <Link
+              to={p(destination)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-600 px-5 py-2 font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
+            >
+              {t("home.domains.actions." + domain.slug, { defaultValue: t("common.discover") })}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </article>
+      </>
     );
   }
 
