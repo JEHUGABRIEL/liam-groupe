@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useLang, langPath } from "../lib/langPath";
 import { useDomain, useEvents, useNews } from "../hooks/useSiteData";
@@ -13,6 +14,13 @@ export default function Domain() {
   const { data: domain, isLoading } = useDomain(slug);
   const { data: events = [] } = useEvents();
   const { data: news = [] } = useNews();
+
+  useEffect(() => {
+    if (!domain) return;
+    const target = window.location.hash;
+    if (target !== "#menu" && target !== "#formules") return;
+    document.getElementById(target.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, [domain]);
 
   if (isLoading) {
     return (

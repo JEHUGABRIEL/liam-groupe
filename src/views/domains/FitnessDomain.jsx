@@ -342,7 +342,7 @@ export default function FitnessDomain({ domain, events }) {
       )}
 
       
-      <section className="py-16 px-6 bg-gray-50" ref={pricingRef}>
+      <section id="formules" className="scroll-mt-24 py-16 px-6 bg-gray-50" ref={pricingRef}>
         <div className="max-w-6xl mx-auto">
           <div className="mb-14 text-center reveal">
             <span className="text-brand-500 text-xs font-bold tracking-[0.3em] uppercase">Tarifs</span>

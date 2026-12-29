@@ -139,7 +139,16 @@
     "domains": {
       "eyebrow": "Our actions",
       "title": "Our areas of intervention",
-      "description": "Concrete programs to meet the needs of Central African communities, with a focus on empowering women and youth."
+      "description": "Concrete programs to meet the needs of Central African communities, with a focus on empowering women and youth.",
+      "quickAccess": "Quick links to services",
+      "actions": {
+        "g-fitness": "View membership plans",
+        "ogab": "View the menu",
+        "entrepreneuriat": "Explore business support",
+        "formation": "View training programs",
+        "evenementiel": "Explore event services",
+        "miss-centrafrique": "Explore the pageant"
+      }
     },
     "events": {
       "eyebrow": "Upcoming & recent",

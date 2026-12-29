@@ -1,5 +1,14 @@
-.stacked {
+.stacked,
+.anchor {
   --stack-top: 5rem;
+}
+
+.anchor {
+  display: block;
+  scroll-margin-top: var(--stack-top);
+}
+
+.stacked {
   position: sticky;
   top: var(--stack-top);
   display: flex;
@@ -70,7 +79,8 @@
 }
 
 @media (min-width: 1024px) {
-  .stacked {
+  .stacked,
+  .anchor {
     --stack-top: 3.75rem;
   }
 }

@@ -254,7 +254,7 @@ export default function RestaurantDomain({ domain, events }) {
 
       
       {menu && (
-        <section className="py-16 px-6 bg-gray-50" ref={menuRef}>
+        <section id="menu" className="scroll-mt-24 py-16 px-6 bg-gray-50" ref={menuRef}>
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12 reveal">
               <span className="text-brand-500 text-xs font-semibold tracking-[0.3em] uppercase">La carte</span>
