@@ -38,7 +38,7 @@ import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from "../components/S
 import useScrollReveal from "../hooks/useScrollReveal";
 import useUnsavedChanges from "../hooks/useUnsavedChanges";
 
-const ogabCardImage = staticDomains.find((domain) => domain.slug === "ogab")?.cardImage;
+const domainCoverImages = new Map(staticDomains.map(({ slug, cardImage }) => [slug, cardImage]));
 
 export default function Home() {
   const { data: staticProducts = [] } = useProducts();
@@ -50,7 +50,6 @@ export default function Home() {
   const { data: siteInfo = {} } = useSiteInfo();
   const info = siteInfo?.contactPage ?? {};
   const upcomingAndRecent = events.slice(0, 3);
-  const domainsRef = useScrollReveal();
   const eventsRef = useScrollReveal();
   const newsRef = useScrollReveal({ animation: "animate-reveal-strong", rootMargin: "0px 0px -60px 0px" });
   const productsRef = useScrollReveal();
@@ -212,27 +211,25 @@ export default function Home() {
       </section>
 
       
-      <section className="py-16 px-6" ref={domainsRef}>
-        <div className="max-w-7xl mx-auto">
-          <div className="reveal">
-            <SectionHeading
-              icon={LayoutGrid}
-              eyebrow={t('home.domains.eyebrow')}
-              variant="brand"
-              title={t('home.domains.title')}
-              description={t('home.domains.description')}
+      <section className="pt-16">
+        <div className="px-6">
+          <SectionHeading
+            icon={LayoutGrid}
+            eyebrow={t('home.domains.eyebrow')}
+            variant="brand"
+            title={t('home.domains.title')}
+            description={t('home.domains.description')}
+          />
+        </div>
+        <div className="isolate">
+          {domains.filter((d) => d.slug !== "communication").map((d) => (
+            <DomainCard
+              key={d.slug}
+              domain={d}
+              variant="stacked"
+              coverImage={d.cardImage || d.card_image || domainCoverImages.get(d.slug)}
             />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 stagger-children">
-            {domains.filter((d) => d.slug !== "communication").map((d) => (
-              <div key={d.slug} className="reveal">
-                <DomainCard
-                  domain={d}
-                  coverImage={d.slug === "ogab" ? d.cardImage ?? d.card_image ?? ogabCardImage : undefined}
-                />
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
 
