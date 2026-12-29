@@ -7,6 +7,7 @@ import { supabase } from "../../lib/supabase.js";
 import { isBackendAdmin } from "../../lib/api/admin";
 import { neonAuth, endAdminSession } from "../../lib/neonPocAuth.js";
 import storage from "../../lib/storage.js";
+import AdminPasswordRecovery from "./AdminPasswordRecovery";
 import { Shield, Lock, Eye, EyeOff, LogIn, Loader2, Mail, ArrowLeft } from "lucide-react";
 
 const RATE_LIMIT_MAX = 5;
@@ -57,6 +58,7 @@ export default function AdminLogin({ onLogin }) {
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [recovering, setRecovering] = useState(false);
   const [rateLimited, setRateLimited] = useState(() => checkRateLimit());
   const [countdown, setCountdown] = useState(rateLimited.remainingSeconds);
 
@@ -143,75 +145,89 @@ export default function AdminLogin({ onLogin }) {
           <p className="text-white/50 mt-2">{t("admin.login.subtitle")}</p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-2xl p-8 shadow-xl space-y-5"
-        >
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2" htmlFor="admin-email">
-              {t("admin.login.email")}
-            </label>
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                id="admin-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => { setEmail(e.target.value); setError(""); }}
-                placeholder={t("admin.login.emailPlaceholder")}
-                autoFocus
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-brand-400 transition-colors"
-              />
+        {recovering ? (
+          <AdminPasswordRecovery initialEmail={email} onBack={() => setRecovering(false)} />
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className="bg-white rounded-2xl p-8 shadow-xl space-y-5"
+          >
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2" htmlFor="admin-email">
+                {t("admin.login.email")}
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  id="admin-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => { setEmail(e.target.value); setError(""); }}
+                  placeholder={t("admin.login.emailPlaceholder")}
+                  autoFocus
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-brand-400 transition-colors"
+                />
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2" htmlFor="admin-password">
-              {t("admin.login.password")}
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                id="admin-password"
-                name="password"
-                type={show ? "text" : "password"}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                placeholder={t("admin.login.passwordPlaceholder")}
-                className="w-full pl-10 pr-12 py-3 border border-gray-200 rounded-xl outline-none focus:border-brand-400 transition-colors"
-              />
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2" htmlFor="admin-password">
+                {t("admin.login.password")}
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  id="admin-password"
+                  name="password"
+                  type={show ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => { setPassword(e.target.value); setError(""); }}
+                  placeholder={t("admin.login.passwordPlaceholder")}
+                  className="w-full pl-10 pr-12 py-3 border border-gray-200 rounded-xl outline-none focus:border-brand-400 transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShow((s) => !s)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p role="alert" className="text-red-500 text-sm flex items-center gap-1.5">
+                <span>⚠</span> {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading || rateLimited.locked}
+              className="w-full py-3 rounded-full bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <LogIn className="w-4 h-4" />
+              )}
+              {rateLimited.locked ? `${t("admin.login.wait")} ${countdown}s` : t("admin.login.submit")}
+            </button>
+            {neonAuth && (
               <button
                 type="button"
-                onClick={() => setShow((s) => !s)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                disabled={loading}
+                onClick={() => { setPassword(""); setError(""); setRecovering(true); }}
+                className="text-sm font-semibold text-brand-700 underline"
               >
-                {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {t("admin.login.recovery.forgot")}
               </button>
-            </div>
-          </div>
-
-          {error && (
-            <p role="alert" className="text-red-500 text-sm flex items-center gap-1.5">
-              <span>⚠</span> {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading || rateLimited.locked}
-            className="w-full py-3 rounded-full bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white font-semibold inline-flex items-center justify-center gap-2 transition-colors"
-          >
-            {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <LogIn className="w-4 h-4" />
             )}
-            {rateLimited.locked ? `${t("admin.login.wait")} ${countdown}s` : t("admin.login.submit")}
-          </button>
-        </form>
+          </form>
+        )}
 
         <div className="mt-8 text-center">
           <Link
