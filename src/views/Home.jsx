@@ -221,7 +221,7 @@ export default function Home() {
             description={t('home.domains.description')}
           />
         </div>
-        <div className="isolate">
+        <div className="isolate px-4 sm:px-8 lg:px-12 2xl:px-16">
           {domains.filter((d) => d.slug !== "communication").map((d) => (
             <DomainCard
               key={d.slug}
