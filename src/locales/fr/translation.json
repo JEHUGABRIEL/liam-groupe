@@ -171,6 +171,7 @@
       "description": "Les retours de nos partenaires, bénéficiaires et collaborateurs qui font vivre notre mission au quotidien."
     },
     "products": {
+      "unavailable": "Les produits sont momentanément indisponibles.",
       "eyebrow": "Nos produits",
       "title": "La boutique LIAM Groupe",
       "description": "Casquettes, sacs, t-shirts et accessoires aux couleurs de LIAM Groupe et G-Fitness. Soutenez notre mission en portant nos couleurs !",
