@@ -20,6 +20,7 @@ import SectionHeading from "../components/SectionHeading";
 import DomainCard from "../components/DomainCard";
 import EventCard from "../components/EventCard";
 import HomeNewsCards from "../components/HomeNewsCards";
+import HomeSkeleton from "../components/HomeSkeleton";
 import BrushTitle from "../components/BrushTitle";
 import TestimonialCarousel from "../components/TestimonialCarousel";
 import PartnersCarousel from "../components/PartnersCarousel";
@@ -41,14 +42,14 @@ import useUnsavedChanges from "../hooks/useUnsavedChanges";
 const domainCoverImages = new Map(staticDomains.map(({ slug, cardImage }) => [slug, cardImage]));
 
 export default function Home() {
-  const { data: staticProducts = [] } = useProducts();
+  const { data: staticProducts = [], isPending: productsPending, isError: productsError, refetch: refetchProducts } = useProducts();
   const { t } = useTranslation();
   const p = useLangPath();
-  const { data: domains = [] } = useDomains();
+  const { data: domains = [], isPending: domainsPending } = useDomains();
   const services = domains.filter(domain => domain.slug !== "communication");
   const servicesReady = services.length > 0;
-  const { data: events = [] } = useEvents();
-  const { data: news = [] } = useNews();
+  const { data: events = [], isPending: eventsPending } = useEvents();
+  const { data: news = [], isPending: newsPending } = useNews();
   const { data: siteInfo = {} } = useSiteInfo();
   const info = siteInfo?.contactPage ?? {};
   const upcomingAndRecent = events.slice(0, 3);
@@ -115,8 +116,8 @@ export default function Home() {
             const adminImage = homeHeroImages.length > 0 ? homeHeroImages[i % homeHeroImages.length] : null;
             return {
               image: adminImage || imgHero(seed),
-              imageBlur: imgBlur(seed),
-              imageSrcSet: imgSrcSet(seed, [480, 768, 1024, 1280, 1600], 900, 'fill'),
+              imageBlur: adminImage ? undefined : imgBlur(seed),
+              imageSrcSet: adminImage ? undefined : imgSrcSet(seed, [480, 768, 1024, 1280, 1600], 900, 'fill'),
               sizes: imgSizes('full'),
               width: 1920,
               height: 1080,
@@ -228,6 +229,7 @@ export default function Home() {
             description={t('home.domains.description')}
           />
         </div>
+        {domainsPending && <HomeSkeleton variant="domains" />}
         {servicesReady && (
           <nav aria-label={t("home.domains.quickAccess")} className="mx-auto mb-8 max-w-6xl px-4 sm:px-8">
             <ul className="flex flex-wrap justify-center gap-2">
@@ -268,13 +270,26 @@ export default function Home() {
               description={t('home.products.description')}
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 stagger-children">
-            {staticProducts.slice(0, 6).map((product) => (
-              <div key={product.slug} className="reveal">
-                <ProductCard product={product} cover />
-              </div>
-            ))}
-          </div>
+          {productsPending ? (
+            <HomeSkeleton variant="products" />
+          ) : productsError && staticProducts.length === 0 ? (
+            <div role="alert" className="space-y-3 py-8 text-center text-gray-600">
+              <p>{t("home.products.unavailable")}</p>
+              <button type="button" className="font-semibold text-brand-700 underline" onClick={() => void refetchProducts()}>
+                {t("error.retry", "Réessayer")}
+              </button>
+            </div>
+          ) : staticProducts.length === 0 ? (
+            <p className="py-8 text-center text-gray-600">{t("common.noContent")}</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 stagger-children">
+              {staticProducts.slice(0, 6).map((product) => (
+                <div key={product.slug} className="reveal">
+                  <ProductCard product={product} cover />
+                </div>
+              ))}
+            </div>
+          )}
           <div className="text-center mt-10 reveal">
             <Link
               to={p("/boutique")}
@@ -305,13 +320,17 @@ export default function Home() {
               {t('home.events.viewAll')} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7 stagger-children">
-            {upcomingAndRecent.map((e) => (
-              <div key={e.slug} className="reveal">
-                <EventCard event={e} compact />
-              </div>
-            ))}
-          </div>
+          {eventsPending ? <HomeSkeleton variant="events" /> : upcomingAndRecent.length === 0 ? (
+            <p className="py-8 text-center text-gray-600">{t("common.noContent")}</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7 stagger-children">
+              {upcomingAndRecent.map((e) => (
+                <div key={e.slug} className="reveal">
+                  <EventCard event={e} compact />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -332,7 +351,7 @@ export default function Home() {
               {t('home.news.viewAll')} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-          {news.length > 0 ? (
+          {newsPending ? <HomeSkeleton variant="news" /> : news.length > 0 ? (
             <HomeNewsCards items={news.slice(0, 3)} />
           ) : (
             <div className="text-center py-16 text-gray-400 reveal">

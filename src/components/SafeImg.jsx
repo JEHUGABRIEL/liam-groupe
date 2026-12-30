@@ -4,7 +4,7 @@ import { ImageOff } from "lucide-react";
 
 export default function SafeImg({ src, alt, className = "", eager = false, retries = 2, icon: Icon, ...props }) {
   const [failed, setFailed] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(src));
   const [showShimmer, setShowShimmer] = useState(false);
   const attemptsRef = useRef(0);
   const imgRef = useRef(null);
@@ -21,19 +21,13 @@ export default function SafeImg({ src, alt, className = "", eager = false, retri
     };
   }, [loading, showShimmer]);
 
-  useEffect(() => {
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
-      setLoading(false);
-      setShowShimmer(false);
-    }
-  }, []);
 
   if (src !== prevSrcRef.current) {
     prevSrcRef.current = src;
     setFailed(false);
     attemptsRef.current = 0;
     if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-    setLoading(false);
+    setLoading(Boolean(src));
     setShowShimmer(false);
   }
 
@@ -61,6 +55,13 @@ export default function SafeImg({ src, alt, className = "", eager = false, retri
   }, []);
 
   useEffect(() => {
+    const image = imgRef.current;
+    if (!image?.complete || !image.currentSrc) return;
+    if (image.naturalWidth > 0) handleLoad();
+    else if (attemptsRef.current === 0) handleError();
+  }, [src, handleLoad, handleError]);
+
+  useEffect(() => {
     return () => {
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
       if (shimmerTimerRef.current) clearTimeout(shimmerTimerRef.current);
@@ -84,7 +85,7 @@ export default function SafeImg({ src, alt, className = "", eager = false, retri
   return (
     <div className={`relative overflow-hidden ${className}`}>
       {showShimmer && (
-        <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-shimmer" />
+        <div data-image-skeleton aria-hidden="true" className="absolute inset-0 animate-shimmer" />
       )}
 
       {failed ? (

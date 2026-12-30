@@ -101,6 +101,10 @@ h1, h2, h3, h4, .font-heading {
   animation: shimmer 1.5s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer { animation: none; }
+}
+
 /* Stagger animation pour les grilles — appliqué via du JS ou des classes */
 .stagger-children > .reveal:nth-child(1) { animation-delay: 0.05s; }
 .stagger-children > .reveal:nth-child(2) { animation-delay: 0.1s; }

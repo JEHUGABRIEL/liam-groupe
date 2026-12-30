@@ -28,6 +28,7 @@ import {
 } from '../data/siteData.en.js'
 
 const STALE_TIME = 5 * 60 * 1000
+const localEditorialContent = process.env.NEXT_PUBLIC_LIAM_NEON_POC === "1"
 
 function useFallback(frData, enData) {
   const { i18n } = useTranslation()
@@ -36,6 +37,7 @@ function useFallback(frData, enData) {
 }
 
 async function fetchSetting(key, fallback) {
+  if (localEditorialContent) return fallback
   const { data, error } = await supabase
     .from('site_settings')
     .select('value')
@@ -45,6 +47,7 @@ async function fetchSetting(key, fallback) {
 }
 
 async function fetchAll(table, fallback, _lang) {
+  if (localEditorialContent) return fallback
   const { data, error } = await supabase
     .from(table)
     .select('*')
@@ -155,6 +158,7 @@ export function useDomain(slug) {
   return useQuery({
     queryKey: ['domain', slug, lang],
     queryFn: async () => {
+      if (localEditorialContent) return fallback.find(domain => domain.slug === slug) ?? null
       const { data, error } = await supabase
         .from('domains')
         .select('*')
